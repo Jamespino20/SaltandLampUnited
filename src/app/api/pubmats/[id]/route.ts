@@ -28,26 +28,24 @@ export async function GET(
   }
 }
 
-export async function PUT(
-  request: Request,
-  { params }: { params: Promise<{ id: string }> }
-) {
+async function updatePubmat(request: Request, id: string) {
   const authResult = await requireSession();
   if (authResult instanceof NextResponse) return authResult;
 
   const permError = await requirePermission(authResult.session, "pubmats:update");
   if (permError) return permError;
 
-  const { id } = await params;
   try {
     const body = await request.json();
-    const { title, description, imageUrl, category, eventId } = body;
+    const { title, titleFil, description, descriptionFil, imageUrl, category, eventId } = body;
 
     const pubmat = await prisma.pubmat.update({
       where: { id },
       data: {
         ...(title !== undefined && { title }),
+        ...(titleFil !== undefined && { titleFil }),
         ...(description !== undefined && { description }),
+        ...(descriptionFil !== undefined && { descriptionFil }),
         ...(imageUrl !== undefined && { imageUrl }),
         ...(category !== undefined && { category }),
         ...(eventId !== undefined && { eventId }),
@@ -67,6 +65,22 @@ export async function PUT(
       { status: 500 }
     );
   }
+}
+
+export async function PUT(
+  request: Request,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const { id } = await params;
+  return updatePubmat(request, id);
+}
+
+export async function PATCH(
+  request: Request,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const { id } = await params;
+  return updatePubmat(request, id);
 }
 
 export async function DELETE(

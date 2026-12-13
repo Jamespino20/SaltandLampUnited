@@ -30,7 +30,9 @@ export async function GET(request: Request) {
         authorName: true,
         authorAge: true,
         description: true,
+        descriptionFil: true,
         content: true,
+        contentFil: true,
         imageUrl: true,
         approved: true,
         createdAt: true,
@@ -48,7 +50,7 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { authorName, authorAge, description, content, imageUrl, contactEmail, contactPhone } = body;
+    const { authorName, authorAge, description, descriptionFil, content, contentFil, imageUrl, contactEmail, contactPhone } = body;
 
     if (!authorName || !content) {
       return NextResponse.json(
@@ -62,7 +64,9 @@ export async function POST(request: Request) {
         authorName,
         authorAge,
         description: description || null,
+        descriptionFil: descriptionFil || null,
         content,
+        contentFil: contentFil || null,
         imageUrl: imageUrl || null,
         contactEmail: contactEmail || null,
         contactPhone: contactPhone || null,

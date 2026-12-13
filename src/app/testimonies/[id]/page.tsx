@@ -4,18 +4,23 @@ import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { Calendar, User, ArrowLeft, Heart } from "@phosphor-icons/react";
 import Link from "next/link";
-import { useTranslations } from "next-intl";
+import { useTranslations, useLocale } from "next-intl";
 
 interface Testimony {
   id: string;
   authorName: string;
   authorAge?: number;
+  description?: string | null;
+  descriptionFil?: string | null;
   content: string;
+  contentFil?: string | null;
   createdAt: string;
 }
 
 export default function TestimonyPage() {
   const t = useTranslations("testimonies");
+  const locale = useLocale();
+  const isFil = locale === "fil";
   const params = useParams();
   const [testimony, setTestimony] = useState<Testimony | null>(null);
   const [loading, setLoading] = useState(true);
@@ -67,6 +72,8 @@ export default function TestimonyPage() {
   }
 
   const date = new Date(testimony.createdAt);
+  const description = isFil && testimony.descriptionFil ? testimony.descriptionFil : testimony.description;
+  const content = isFil && testimony.contentFil ? testimony.contentFil : testimony.content;
 
   return (
       <article className="mx-auto max-w-3xl px-4 py-12">
@@ -105,11 +112,16 @@ export default function TestimonyPage() {
         {/* Decorative quote mark */}
         <div className="mb-6 text-6xl leading-none text-slu-blue/20">&ldquo;</div>
 
+        {/* Description */}
+        {description && (
+          <p className="mb-6 text-base italic text-slu-gray-600">{description}</p>
+        )}
+
         {/* Content */}
         <div
           className="resource-content text-slu-gray-700"
           data-lenis-prevent
-          dangerouslySetInnerHTML={{ __html: testimony.content }}
+          dangerouslySetInnerHTML={{ __html: content }}
         />
       </article>
   );

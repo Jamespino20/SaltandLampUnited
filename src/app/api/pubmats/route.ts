@@ -26,7 +26,7 @@ export async function POST(request: Request) {
 
   try {
     const body = await request.json();
-    const { title, description, imageUrl, category, eventId } = body;
+    const { title, titleFil, description, descriptionFil, imageUrl, category, eventId } = body;
 
     if (!title || !imageUrl) {
       return NextResponse.json(
@@ -36,7 +36,15 @@ export async function POST(request: Request) {
     }
 
     const pubmat = await prisma.pubmat.create({
-      data: { title, description, imageUrl, category, eventId },
+      data: {
+        title,
+        titleFil: titleFil ?? null,
+        description,
+        descriptionFil: descriptionFil ?? null,
+        imageUrl,
+        category,
+        eventId,
+      },
     });
 
     await logAudit(authResult.session, {

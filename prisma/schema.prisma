@@ -69,8 +69,11 @@ model Event {
 model Devotional {
   id            String   @id @default(cuid())
   title         String
+  titleFil      String?
   description   String?
+  descriptionFil String?
   content       String
+  contentFil    String?  @db.Text
   author        String?
   scriptureRef  String?
   imageUrl      String?
@@ -83,7 +86,9 @@ model Testimony {
   authorName   String
   authorAge    Int?
   description  String?
+  descriptionFil String?
   content      String
+  contentFil   String?  @db.Text
   imageUrl     String?
   contactEmail String?
   contactPhone String?
@@ -94,7 +99,9 @@ model Testimony {
 model Pubmat {
   id          String   @id @default(cuid())
   title       String
+  titleFil    String?
   description String?
+  descriptionFil String?
   imageUrl    String
   category    String?
   eventId     String?
@@ -125,7 +132,9 @@ model Resource {
 model FellowshipGuide {
   id          String   @id @default(cuid())
   title       String
+  titleFil    String?
   description String?
+  descriptionFil String?
   fileUrl     String
   thumbnailUrl String?
   category    String?

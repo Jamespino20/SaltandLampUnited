@@ -4,11 +4,15 @@ import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { Calendar, User, BookOpen, ArrowLeft } from "@phosphor-icons/react";
 import Link from "next/link";
-import { useTranslations } from "next-intl";
+import { useTranslations, useLocale } from "next-intl";
 interface Devotional {
   id: string;
   title: string;
+  titleFil?: string | null;
+  description?: string | null;
+  descriptionFil?: string | null;
   content: string;
+  contentFil?: string | null;
   author?: string;
   scriptureRef?: string;
   imageUrl?: string;
@@ -17,6 +21,8 @@ interface Devotional {
 
 export default function DevotionalPage() {
   const t = useTranslations("devotionals");
+  const locale = useLocale();
+  const isFil = locale === "fil";
   const params = useParams();
   const router = useRouter();
   const [devotional, setDevotional] = useState<Devotional | null>(null);
@@ -70,6 +76,9 @@ export default function DevotionalPage() {
   }
 
   const date = new Date(devotional.publishedAt);
+  const title = isFil && devotional.titleFil ? devotional.titleFil : devotional.title;
+  const description = isFil && devotional.descriptionFil ? devotional.descriptionFil : devotional.description;
+  const content = isFil && devotional.contentFil ? devotional.contentFil : devotional.content;
 
   return (
       <article className="mx-auto max-w-3xl px-4 py-12">
@@ -86,7 +95,7 @@ export default function DevotionalPage() {
           <div className="mb-8 overflow-hidden rounded-2xl">
             <img
               src={devotional.imageUrl}
-              alt={devotional.title}
+              alt={title}
               className="h-auto w-full object-cover"
             />
           </div>
@@ -113,10 +122,15 @@ export default function DevotionalPage() {
 
         {/* Title */}
         <h1 className="mb-4 text-3xl font-bold text-slu-black sm:text-4xl">
-          {devotional.title}
+          {title}
         </h1>
 
         {/* Scripture reference */}
+        {description && (
+          <p className="mb-4 text-lg leading-relaxed text-slu-gray-600">
+            {description}
+          </p>
+        )}
         {devotional.scriptureRef && (
           <p className="mb-6 text-base italic text-slu-gray-600">
             &ldquo;{devotional.scriptureRef}&rdquo;
@@ -127,7 +141,7 @@ export default function DevotionalPage() {
         <div
           className="resource-content text-slu-gray-700"
           data-lenis-prevent
-          dangerouslySetInnerHTML={{ __html: devotional.content }}
+          dangerouslySetInnerHTML={{ __html: content }}
         />
       </article>
   );

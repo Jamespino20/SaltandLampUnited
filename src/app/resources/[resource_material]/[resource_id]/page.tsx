@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { ArrowLeft, Calendar, User, BookOpen, Heart, FilePdf, ArrowRight } from "@phosphor-icons/react";
 import Link from "next/link";
-import { useTranslations } from "next-intl";
+import { useTranslations, useLocale } from "next-intl";
 
 function decodeEntities(text: string): string {
   return text
@@ -26,8 +26,11 @@ function decodeText(text: string | null | undefined): string {
 type Devotional = {
   id: string;
   title: string;
+  titleFil?: string | null;
   description?: string | null;
+  descriptionFil?: string | null;
   content: string;
+  contentFil?: string | null;
   author?: string | null;
   scriptureRef?: string | null;
   imageUrl?: string | null;
@@ -40,7 +43,9 @@ type Testimony = {
   authorName: string;
   authorAge?: number | null;
   description?: string | null;
+  descriptionFil?: string | null;
   content: string;
+  contentFil?: string | null;
   imageUrl?: string | null;
   createdAt: string;
 };
@@ -48,7 +53,9 @@ type Testimony = {
 type Pubmat = {
   id: string;
   title: string;
+  titleFil?: string | null;
   description?: string | null;
+  descriptionFil?: string | null;
   imageUrl: string;
   category?: string | null;
   createdAt: string;
@@ -57,7 +64,9 @@ type Pubmat = {
 type FellowshipGuide = {
   id: string;
   title: string;
+  titleFil?: string | null;
   description?: string | null;
+  descriptionFil?: string | null;
   fileUrl: string;
   thumbnailUrl?: string | null;
   category?: string | null;
@@ -73,6 +82,8 @@ export default function ResourceDetailPage() {
   const t = useTranslations("resources");
   const resourceType = params.resource_material as string;
   const resourceId = params.resource_id as string;
+  const locale = useLocale();
+  const isFil = locale === "fil";
 
   const [item, setItem] = useState<Devotional | Testimony | Pubmat | FellowshipGuide | null>(null);
   const [related, setRelated] = useState<(Devotional | Testimony | Pubmat | FellowshipGuide)[]>([]);
@@ -150,6 +161,16 @@ export default function ResourceDetailPage() {
   const date = new Date((item as Devotional | Testimony | Pubmat | FellowshipGuide).createdAt);
   const typeLabel = resourceType === "guides" ? "Fellowship Guide" : resourceType.charAt(0).toUpperCase() + resourceType.slice(1, -1);
 
+  const displayTitle = "title" in item && typeof item.title === "string"
+    ? (isFil && "titleFil" in item && item.titleFil ? String(item.titleFil) : item.title)
+    : null;
+  const displayDescription = "description" in item
+    ? decodeText(isFil && "descriptionFil" in item && item.descriptionFil ? String(item.descriptionFil) : (item.description as string | null | undefined))
+    : "";
+  const displayContent = "content" in item
+    ? (isFil && "contentFil" in item && item.contentFil ? String(item.contentFil) : (item.content as string))
+    : "";
+
   return (
       <article className="mx-auto max-w-3xl px-4 py-12">
         {/* Back link */}
@@ -171,16 +192,16 @@ export default function ResourceDetailPage() {
             <>
               {dev.imageUrl && (
                 <div className="mb-8 overflow-hidden rounded-2xl">
-                  <img src={dev.imageUrl} alt={dev.title} className="h-auto w-full object-cover" />
+                  <img src={dev.imageUrl} alt={displayTitle ?? ""} className="h-auto w-full object-cover" />
                 </div>
               )}
               <div className="mb-4 flex flex-wrap items-center gap-4 text-sm text-slu-gray-500">
                 <span className="inline-flex items-center gap-1.5"><Calendar size={14} />{devDate.toLocaleDateString("en-US", { timeZone: "Asia/Manila", year: "numeric", month: "long", day: "numeric" })}</span>
                 {dev.author && <span className="inline-flex items-center gap-1.5"><User size={14} />{dev.author}</span>}
               </div>
-              <h1 className="mb-4 text-3xl font-bold text-slu-black sm:text-4xl">{dev.title}</h1>
+              <h1 className="mb-4 text-3xl font-bold text-slu-black sm:text-4xl">{displayTitle}</h1>
               {dev.scriptureRef && <p className="mb-6 text-base italic text-slu-gray-600">&ldquo;{dev.scriptureRef}&rdquo;</p>}
-              <div className="resource-content text-slu-gray-700" data-lenis-prevent dangerouslySetInnerHTML={{ __html: dev.content }} />
+              <div className="resource-content text-slu-gray-700" data-lenis-prevent dangerouslySetInnerHTML={{ __html: displayContent }} />
             </>
           );
         })()}
@@ -206,7 +227,7 @@ export default function ResourceDetailPage() {
                 </p>
               </div>
               <div className="mb-6 text-6xl leading-none text-slu-blue/20">&ldquo;</div>
-              <div className="resource-content text-slu-gray-700" data-lenis-prevent dangerouslySetInnerHTML={{ __html: ts.content }} />
+              <div className="resource-content text-slu-gray-700" data-lenis-prevent dangerouslySetInnerHTML={{ __html: displayContent }} />
             </>
           );
         })()}
@@ -217,11 +238,11 @@ export default function ResourceDetailPage() {
           return (
             <>
               <div className="mb-8 overflow-hidden rounded-2xl">
-                <img src={pub.imageUrl} alt={pub.title} className="h-auto w-full object-cover" />
+                <img src={pub.imageUrl} alt={displayTitle ?? ""} className="h-auto w-full object-cover" />
               </div>
-              <h1 className="mb-2 text-3xl font-bold text-slu-black sm:text-4xl">{pub.title}</h1>
+              <h1 className="mb-2 text-3xl font-bold text-slu-black sm:text-4xl">{displayTitle}</h1>
               {pub.category && <p className="mb-4 text-sm font-semibold text-slu-blue">{pub.category}</p>}
-              {pub.description && <p className="text-lg text-slu-gray-600">{decodeText(pub.description)}</p>}
+              {displayDescription && <p className="text-lg text-slu-gray-600">{displayDescription}</p>}
             </>
           );
         })()}
@@ -231,9 +252,9 @@ export default function ResourceDetailPage() {
           const guide = item as FellowshipGuide;
           return (
             <>
-              <h1 className="mb-2 text-3xl font-bold text-slu-black sm:text-4xl">{guide.title}</h1>
+              <h1 className="mb-2 text-3xl font-bold text-slu-black sm:text-4xl">{displayTitle}</h1>
               {guide.category && <p className="mb-4 text-sm font-semibold text-slu-blue">{guide.category}</p>}
-              {guide.description && <p className="mb-6 text-lg text-slu-gray-600">{decodeText(guide.description)}</p>}
+              {displayDescription && <p className="mb-6 text-lg text-slu-gray-600">{displayDescription}</p>}
               <div className="overflow-hidden rounded-2xl border border-slu-gray-200 bg-white">
                 <div className="flex items-center justify-between border-b border-slu-gray-200 bg-slu-gray-50 px-4 py-2">
                   <span className="text-sm font-medium text-slu-gray-600">PDF Document</span>
@@ -250,7 +271,7 @@ export default function ResourceDetailPage() {
                   src={guide.fileUrl}
                   className="w-full border-0"
                   style={{ height: "700px" }}
-                  title={guide.title}
+                  title={displayTitle ?? ""}
                   data-lenis-prevent
                 />
               </div>
@@ -273,10 +294,14 @@ export default function ResourceDetailPage() {
                     className="group rounded-xl border border-slu-gray-200 bg-white p-4 transition-all hover:shadow-md"
                   >
                     <h3 className="text-sm font-bold text-slu-black group-hover:text-slu-blue line-clamp-2">
-                      {"title" in rel ? rel.title : "authorName" in rel ? rel.authorName : "Untitled"}
+                      {"title" in rel
+                        ? (isFil && "titleFil" in rel && rel.titleFil ? String(rel.titleFil) : rel.title)
+                        : "authorName" in rel ? rel.authorName : "Untitled"}
                     </h3>
                     <p className="mt-1 text-xs text-slu-gray-500 line-clamp-2">
-                      {"description" in rel ? decodeText(rel.description) : ""}
+                      {"description" in rel
+                        ? decodeText(isFil && "descriptionFil" in rel && rel.descriptionFil ? String(rel.descriptionFil) : rel.description)
+                        : ""}
                     </p>
                   </Link>
                 );

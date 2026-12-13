@@ -41,7 +41,11 @@
     },
     "facebook": {
       "title": "Join the FB page to be updated and to join.",
-      "description": "Stay connected with Salt and Lamp United through our official Facebook page. Get the latest updates on events, fellowship nights, and community activities — straight from our feed."
+      "description": "Stay connected with Salt and Lamp United through our official Facebook page. Get the latest updates on events, fellowship nights, and community activities — straight from our feed.",
+      "visitFacebook": "Visit our Facebook page",
+      "joinDiscord": "Join our Discord",
+      "followUs": "Follow us",
+      "joinServer": "Join server"
     },
     "groups": {
       "title": "Want to see us wave?",
@@ -142,7 +146,36 @@
     "loadingSubmissions": "Loading submissions...",
     "shareWithCommunity": "Share with the Community",
     "pubmats": "Pubmats",
-    "pubmatsDescription": "Event posters, announcements, and creative materials from the community."
+    "pubmatsDescription": "Event posters, announcements, and creative materials from the community.",
+    "detailsSection": "Details",
+    "aboutYou": "About You",
+    "authorAge": "Age",
+    "contactEmail": "Contact Email",
+    "contactPhone": "Phone",
+    "followUpOnly": "For follow-up only",
+    "coverImage": "Cover Image",
+    "photoSection": "Photo",
+    "contentDevotional": "Devotional Content",
+    "contentTestimony": "Your Testimony",
+    "writeDevotional": "Write your devotional content...",
+    "shareStory": "Share how God has worked in your life...",
+    "submitting": "Submitting...",
+    "cancelButton": "Cancel",
+    "submitConfirm": "Submit",
+    "submitDevotionalTitle": "Submit a Devotional",
+    "submitDevotionalDesc": "Share a devotional that has blessed you. Your submission will be reviewed before being published.",
+    "submitTestimonyDesc": "We'd love to hear how God has worked in your life. Your story can encourage others in their faith journey.",
+    "successDevotionalTitle": "Devotional Submitted!",
+    "successTestimonyTitle": "Testimony Submitted!",
+    "backToDevotionals": "Back to Devotionals",
+    "backToTestimonies": "Back to Testimonies",
+    "confirmDevotional": "Your devotional will be reviewed by our team before being published. Submit now?",
+    "confirmTestimony": "Your testimony will be reviewed by our team before being published. Submit now?",
+    "titlePlaceholder": "e.g. Walking in Grace"
+  },
+  "maintenance": {
+    "title": "Under Maintenance",
+    "subtitle": "We're currently performing maintenance to improve your experience. Please check back soon."
   },
   "contact": {
     "title": "Get in Touch",

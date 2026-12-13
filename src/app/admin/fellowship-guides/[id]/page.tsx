@@ -17,7 +17,9 @@ export default function FellowshipGuideEditPage() {
   const [error, setError] = useState("");
   const [form, setForm] = useState({
     title: "",
+    titleFil: "",
     description: "",
+    descriptionFil: "",
     fileUrl: "",
     thumbnailUrl: "",
     category: "",
@@ -32,7 +34,9 @@ export default function FellowshipGuideEditPage() {
           const g = res.data;
           setForm({
             title: g.title || "",
+            titleFil: g.titleFil || "",
             description: g.description || "",
+            descriptionFil: g.descriptionFil || "",
             fileUrl: g.fileUrl || "",
             thumbnailUrl: g.thumbnailUrl || "",
             category: g.category || "",
@@ -52,7 +56,9 @@ export default function FellowshipGuideEditPage() {
 
     const body = {
       title: form.title,
+      titleFil: form.titleFil || undefined,
       description: form.description || undefined,
+      descriptionFil: form.descriptionFil || undefined,
       fileUrl: form.fileUrl,
       thumbnailUrl: form.thumbnailUrl || undefined,
       category: form.category || undefined,
@@ -121,7 +127,7 @@ export default function FellowshipGuideEditPage() {
           <h2 className="text-sm font-semibold uppercase tracking-wide text-slu-gray-500">Details</h2>
 
           <div>
-            <label className="mb-1 block text-sm font-medium text-slu-gray-700">Title</label>
+            <label className="mb-1 block text-sm font-medium text-slu-gray-700">Title <span className="font-normal text-slu-gray-400">(English)</span></label>
             <input
               type="text"
               required
@@ -132,11 +138,32 @@ export default function FellowshipGuideEditPage() {
           </div>
 
           <div>
-            <label className="mb-1 block text-sm font-medium text-slu-gray-700">Short Description</label>
+            <label className="mb-1 block text-sm font-medium text-slu-gray-700">Title <span className="font-normal text-slu-gray-400">(Filipino — falls back to English if empty)</span></label>
+            <input
+              type="text"
+              value={form.titleFil}
+              onChange={(e) => setForm({ ...form, titleFil: e.target.value })}
+              className="w-full rounded-xl border border-slu-gray-200 px-4 py-2.5 text-sm text-slu-black outline-none transition-colors focus:border-slu-blue focus:ring-2 focus:ring-slu-blue/20"
+            />
+          </div>
+
+          <div>
+            <label className="mb-1 block text-sm font-medium text-slu-gray-700">Short Description <span className="font-normal text-slu-gray-400">(English)</span></label>
             <textarea
               rows={2}
               value={form.description}
               onChange={(e) => setForm({ ...form, description: e.target.value })}
+              placeholder="A brief summary for the resource listing..."
+              className="w-full resize-none rounded-xl border border-slu-gray-200 px-4 py-2.5 text-sm text-slu-black outline-none transition-colors focus:border-slu-blue focus:ring-2 focus:ring-slu-blue/20"
+            />
+          </div>
+
+          <div>
+            <label className="mb-1 block text-sm font-medium text-slu-gray-700">Short Description <span className="font-normal text-slu-gray-400">(Filipino — falls back to English if empty)</span></label>
+            <textarea
+              rows={2}
+              value={form.descriptionFil}
+              onChange={(e) => setForm({ ...form, descriptionFil: e.target.value })}
               placeholder="A brief summary for the resource listing..."
               className="w-full resize-none rounded-xl border border-slu-gray-200 px-4 py-2.5 text-sm text-slu-black outline-none transition-colors focus:border-slu-blue focus:ring-2 focus:ring-slu-blue/20"
             />

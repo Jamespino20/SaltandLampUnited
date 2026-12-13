@@ -21,7 +21,9 @@ export default function TestimonyEditPage() {
     authorName: "",
     authorAge: 0,
     description: "",
+    descriptionFil: "",
     content: "",
+    contentFil: "",
     approved: false,
   });
 
@@ -36,7 +38,9 @@ export default function TestimonyEditPage() {
             authorName: d.authorName || "",
             authorAge: d.authorAge || 0,
             description: d.description || "",
+            descriptionFil: d.descriptionFil || "",
             content: d.content || "",
+            contentFil: d.contentFil || "",
             approved: d.approved || false,
           });
         } else {
@@ -61,7 +65,9 @@ export default function TestimonyEditPage() {
       authorName: form.authorName,
       authorAge: form.authorAge || undefined,
       description: form.description || undefined,
+      descriptionFil: form.descriptionFil || undefined,
       content: form.content,
+      contentFil: form.contentFil || undefined,
       approved: form.approved,
     };
 
@@ -151,12 +157,25 @@ export default function TestimonyEditPage() {
 
           <div>
             <label className="mb-1 block text-sm font-medium text-slu-gray-700">
-              Short Description <span className="text-slu-gray-400">(shown in cards)</span>
+              Short Description <span className="text-slu-gray-400">(English, shown in cards)</span>
             </label>
             <textarea
               rows={2}
               value={form.description}
               onChange={(e) => setForm({ ...form, description: e.target.value })}
+              placeholder="A brief summary for the resource listing..."
+              className="w-full resize-none rounded-xl border border-slu-gray-200 px-4 py-2.5 text-sm text-slu-black outline-none transition-colors focus:border-slu-blue focus:ring-2 focus:ring-slu-blue/20"
+            />
+          </div>
+
+          <div>
+            <label className="mb-1 block text-sm font-medium text-slu-gray-700">
+              Short Description <span className="font-normal text-slu-gray-400">(Filipino — falls back to English if empty)</span>
+            </label>
+            <textarea
+              rows={2}
+              value={form.descriptionFil}
+              onChange={(e) => setForm({ ...form, descriptionFil: e.target.value })}
               placeholder="A brief summary for the resource listing..."
               className="w-full resize-none rounded-xl border border-slu-gray-200 px-4 py-2.5 text-sm text-slu-black outline-none transition-colors focus:border-slu-blue focus:ring-2 focus:ring-slu-blue/20"
             />
@@ -200,13 +219,23 @@ export default function TestimonyEditPage() {
         </div>
 
         {/* Right: Rich Text Editor */}
-        <div className="rounded-2xl border border-slu-gray-200 bg-white p-6 shadow-sm">
-          <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slu-gray-500">Content</h2>
-          <RichTextEditor
-            value={form.content}
-            onChange={(content) => setForm({ ...form, content })}
-            placeholder="Share your testimony..."
-          />
+        <div className="space-y-5 rounded-2xl border border-slu-gray-200 bg-white p-6 shadow-sm">
+          <div>
+            <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slu-gray-500">Content <span className="font-normal normal-case">(English)</span></h2>
+            <RichTextEditor
+              value={form.content}
+              onChange={(content) => setForm({ ...form, content })}
+              placeholder="Share your testimony..."
+            />
+          </div>
+          <div>
+            <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slu-gray-500">Content <span className="font-normal normal-case text-slu-gray-400">(Filipino — falls back to English if empty)</span></h2>
+            <RichTextEditor
+              value={form.contentFil}
+              onChange={(contentFil) => setForm({ ...form, contentFil })}
+              placeholder="Share your testimony in Filipino..."
+            />
+          </div>
         </div>
       </form>
 

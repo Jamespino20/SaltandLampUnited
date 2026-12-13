@@ -13,7 +13,10 @@ import { brand } from "@/lib/brand";
 import { Reveal } from "@/components/animation/Reveal";
 import { WaveTransition } from "@/components/sections/WaveTransition";
 import { useLocale, useTranslations } from "next-intl";
-import { LeadersCarousel, type LeaderCard } from "@/components/sections/LeadersCarousel";
+import {
+  LeadersCarousel,
+  type LeaderCard,
+} from "@/components/sections/LeadersCarousel";
 
 interface ApiLeader extends LeaderCard {
   roleFil?: string | null;
@@ -43,9 +46,9 @@ const fallbackLeaders: ApiLeader[] = [
     roleFil: "Pinuno ng OIC Assist Directives / Creatives",
     imageUrl: "/images/leads/rain.png",
     description:
-      "One of the core members of Salt and Lamp United, led many fellowships and gatherings as well as inviting members.",
+      "One of the core members of Salt and Lamp United, and has led many fellowships and gatherings as well as inviting members. He is in charge of the main multimedia assets and branding of the organization as well.",
     descriptionFil:
-      "Isa sa mga pangunahing miyembro ng Salt and Lamp United, nanguna sa maraming fellowship at pagtitipon at nag-imbita ng mga miyembro.",
+      "Isa sa mga pangunahing miyembro ng Salt and Lamp United, at nangunguna sa maraming fellowship at pagtitipon, pati na rin sa pag-anyaya sa mga miyembro. Siya rin ang namumuno sa mga pangunahing multimedia assets at branding ng organisasyon.",
     section: "organization",
     order: 1,
   },
@@ -104,11 +107,10 @@ export default function AboutPage() {
   const leaders: ApiLeader[] = (apiLeaders ?? fallbackLeaders).map((l) => ({
     ...l,
     role: isFil && l.roleFil ? l.roleFil : l.role,
-    description:
-      isFil && l.descriptionFil ? l.descriptionFil : l.description,
+    description: isFil && l.descriptionFil ? l.descriptionFil : l.description,
   }));
   const organizationLeaders = leaders.filter(
-    (l) => (l.section ?? "organization") === "organization"
+    (l) => (l.section ?? "organization") === "organization",
   );
   const circleLeaders = leaders.filter((l) => l.section === "circle");
   return (

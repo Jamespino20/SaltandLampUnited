@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { ArrowLeft, Check, Spinner, Warning } from "@phosphor-icons/react";
 import Link from "next/link";
 import { RichTextEditor } from "@/components/editor/RichTextEditor";
@@ -10,6 +11,7 @@ import ConfirmModal from "@/components/ui/ConfirmModal";
 
 export default function SubmitTestimonyPage() {
   const router = useRouter();
+  const t = useTranslations("resources");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
@@ -47,10 +49,10 @@ export default function SubmitTestimonyPage() {
         }),
       });
       const data = await res.json();
-      if (!data.success) throw new Error(data.error || "Failed to submit");
+      if (!data.success) throw new Error(data.error || t("errorSending"));
       setSuccess(true);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to submit");
+      setError(err instanceof Error ? err.message : t("errorSending"));
     } finally {
       setSaving(false);
     }
@@ -62,15 +64,15 @@ export default function SubmitTestimonyPage() {
         <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100">
           <Check size={32} className="text-emerald-600" />
         </div>
-        <h1 className="mb-3 text-2xl font-bold text-slu-black">Testimony Submitted!</h1>
+        <h1 className="mb-3 text-2xl font-bold text-slu-black">{t("successTestimonyTitle")}</h1>
         <p className="mb-8 text-slu-gray-600">
-          Thank you for sharing your testimony. It will be reviewed by our team before being published.
+          {t("thanksTestimony")}
         </p>
         <Link
           href="/testimonies"
           className="inline-flex items-center gap-2 rounded-xl bg-slu-blue px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-slu-blue-dark"
         >
-          <ArrowLeft size={16} /> Back to Testimonies
+          <ArrowLeft size={16} /> {t("backToTestimonies")}
         </Link>
       </div>
     );
@@ -82,12 +84,12 @@ export default function SubmitTestimonyPage() {
           href="/testimonies"
           className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-slu-gray-500 transition-colors hover:text-slu-black"
         >
-          <ArrowLeft size={16} /> Back to Testimonies
+          <ArrowLeft size={16} /> {t("backToTestimonies")}
         </Link>
 
-        <h1 className="mb-2 text-3xl font-bold text-slu-black sm:text-4xl">Share Your Testimony</h1>
+        <h1 className="mb-2 text-3xl font-bold text-slu-black sm:text-4xl">{t("shareTestimony")}</h1>
         <p className="mb-8 text-slu-gray-600">
-          We&apos;d love to hear how God has worked in your life. Your story can encourage others in their faith journey.
+          {t("submitTestimonyDesc")}
         </p>
 
         {error && (
@@ -100,10 +102,10 @@ export default function SubmitTestimonyPage() {
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* Personal Info */}
           <div className="rounded-2xl border border-slu-gray-200 bg-white p-6 shadow-sm">
-            <h2 className="mb-4 text-sm font-semibold uppercase tracking-wide text-slu-gray-500">About You</h2>
+            <h2 className="mb-4 text-sm font-semibold uppercase tracking-wide text-slu-gray-500">{t("aboutYou")}</h2>
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label className="mb-1 block text-sm font-medium text-slu-gray-700">Your Name *</label>
+                <label className="mb-1 block text-sm font-medium text-slu-gray-700">{t("yourName")} *</label>
                 <input
                   type="text"
                   required
@@ -113,7 +115,7 @@ export default function SubmitTestimonyPage() {
                 />
               </div>
               <div>
-                <label className="mb-1 block text-sm font-medium text-slu-gray-700">Age</label>
+                <label className="mb-1 block text-sm font-medium text-slu-gray-700">{t("authorAge")}</label>
                 <input
                   type="number"
                   value={form.authorAge}
@@ -124,22 +126,22 @@ export default function SubmitTestimonyPage() {
             </div>
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
               <div>
-                <label className="mb-1 block text-sm font-medium text-slu-gray-700">Email <span className="text-slu-gray-400">(optional)</span></label>
+                <label className="mb-1 block text-sm font-medium text-slu-gray-700">{t("contactEmail")} <span className="text-slu-gray-400">({t("optional")})</span></label>
                 <input
                   type="email"
                   value={form.contactEmail}
                   onChange={(e) => setForm({ ...form, contactEmail: e.target.value })}
-                  placeholder="For follow-up only"
+                  placeholder={t("followUpOnly")}
                   className="w-full rounded-xl border border-slu-gray-200 px-4 py-2.5 text-sm text-slu-black outline-none transition-colors focus:border-slu-blue focus:ring-2 focus:ring-slu-blue/20"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-sm font-medium text-slu-gray-700">Phone <span className="text-slu-gray-400">(optional)</span></label>
+                <label className="mb-1 block text-sm font-medium text-slu-gray-700">{t("contactPhone")} <span className="text-slu-gray-400">({t("optional")})</span></label>
                 <input
                   type="tel"
                   value={form.contactPhone}
                   onChange={(e) => setForm({ ...form, contactPhone: e.target.value })}
-                  placeholder="For follow-up only"
+                  placeholder={t("followUpOnly")}
                   className="w-full rounded-xl border border-slu-gray-200 px-4 py-2.5 text-sm text-slu-black outline-none transition-colors focus:border-slu-blue focus:ring-2 focus:ring-slu-blue/20"
                 />
               </div>
@@ -148,22 +150,22 @@ export default function SubmitTestimonyPage() {
 
           {/* Photo */}
           <div className="rounded-2xl border border-slu-gray-200 bg-white p-6 shadow-sm">
-            <h2 className="mb-4 text-sm font-semibold uppercase tracking-wide text-slu-gray-500">Photo <span className="text-slu-gray-400 normal-case">(optional)</span></h2>
+            <h2 className="mb-4 text-sm font-semibold uppercase tracking-wide text-slu-gray-500">{t("photoSection")} <span className="text-slu-gray-400 normal-case">({t("optional")})</span></h2>
             <FileUpload
               value={form.imageUrl}
               onChange={(url) => setForm({ ...form, imageUrl: url })}
               folder="testimonies"
-              label="Your Photo"
+              label={t("photoSection")}
             />
           </div>
 
           {/* Content */}
           <div className="rounded-2xl border border-slu-gray-200 bg-white p-6 shadow-sm">
-            <h2 className="mb-4 text-sm font-semibold uppercase tracking-wide text-slu-gray-500">Your Testimony *</h2>
+            <h2 className="mb-4 text-sm font-semibold uppercase tracking-wide text-slu-gray-500">{t("contentTestimony")} *</h2>
             <RichTextEditor
               value={form.content}
               onChange={(content) => setForm({ ...form, content })}
-              placeholder="Share how God has worked in your life..."
+              placeholder={t("shareStory")}
             />
           </div>
 
@@ -175,23 +177,23 @@ export default function SubmitTestimonyPage() {
               className="inline-flex items-center gap-2 rounded-xl bg-slu-blue px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-slu-blue-dark disabled:opacity-50"
             >
               {saving ? <Spinner size={18} className="animate-spin" /> : <Check size={18} />}
-              {saving ? "Submitting..." : "Submit Testimony"}
+              {saving ? t("submitting") : t("sendTestimony")}
             </button>
             <Link
               href="/testimonies"
               className="rounded-xl border border-slu-gray-200 px-6 py-3 text-sm font-medium text-slu-gray-600 transition-colors hover:bg-slu-gray-100"
             >
-              Cancel
+              {t("cancelButton")}
             </Link>
           </div>
         </form>
 
         <ConfirmModal
           open={showConfirm}
-          title="Submit Testimony"
-          message="Your testimony will be reviewed by our team before being published. Submit now?"
+          title={t("shareTestimony")}
+          message={t("confirmTestimony")}
           variant="info"
-          confirmLabel="Submit"
+          confirmLabel={t("submitConfirm")}
           onConfirm={doSubmit}
           onCancel={() => setShowConfirm(false)}
         />

@@ -26,7 +26,7 @@ export async function POST(request: Request) {
 
   try {
     const body = await request.json();
-    const { title, description, fileUrl, thumbnailUrl, category } = body;
+    const { title, titleFil, description, descriptionFil, fileUrl, thumbnailUrl, category } = body;
 
     if (!title || !fileUrl) {
       return NextResponse.json(
@@ -36,7 +36,15 @@ export async function POST(request: Request) {
     }
 
     const guide = await prisma.fellowshipGuide.create({
-      data: { title, description, fileUrl, thumbnailUrl, category },
+      data: {
+        title,
+        titleFil: titleFil ?? null,
+        description,
+        descriptionFil: descriptionFil ?? null,
+        fileUrl,
+        thumbnailUrl,
+        category,
+      },
     });
 
     await logAudit(authResult.session, {

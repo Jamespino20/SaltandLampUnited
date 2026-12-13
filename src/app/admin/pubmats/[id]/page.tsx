@@ -19,7 +19,9 @@ export default function PubmatEditPage() {
   const [showSaveConfirm, setShowSaveConfirm] = useState(false);
   const [form, setForm] = useState({
     title: "",
+    titleFil: "",
     description: "",
+    descriptionFil: "",
     category: "Event Poster",
     eventId: "",
     imageUrl: "",
@@ -34,7 +36,9 @@ export default function PubmatEditPage() {
           const d = res.data;
           setForm({
             title: d.title || "",
+            titleFil: d.titleFil || "",
             description: d.description || "",
+            descriptionFil: d.descriptionFil || "",
             category: d.category || "Event Poster",
             eventId: d.eventId || "",
             imageUrl: d.imageUrl || "",
@@ -59,7 +63,9 @@ export default function PubmatEditPage() {
 
     const body = {
       title: form.title,
+      titleFil: form.titleFil || undefined,
       description: form.description || undefined,
+      descriptionFil: form.descriptionFil || undefined,
       category: form.category || undefined,
       eventId: form.eventId || undefined,
       imageUrl: form.imageUrl || undefined,
@@ -128,7 +134,7 @@ export default function PubmatEditPage() {
           <h2 className="text-sm font-semibold uppercase tracking-wide text-slu-gray-500">Details</h2>
 
           <div>
-            <label className="mb-1 block text-sm font-medium text-slu-gray-700">Title</label>
+            <label className="mb-1 block text-sm font-medium text-slu-gray-700">Title <span className="font-normal text-slu-gray-400">(English)</span></label>
             <input
               type="text"
               required
@@ -139,11 +145,31 @@ export default function PubmatEditPage() {
           </div>
 
           <div>
-            <label className="mb-1 block text-sm font-medium text-slu-gray-700">Description</label>
+            <label className="mb-1 block text-sm font-medium text-slu-gray-700">Title <span className="font-normal text-slu-gray-400">(Filipino — falls back to English if empty)</span></label>
+            <input
+              type="text"
+              value={form.titleFil}
+              onChange={(e) => setForm({ ...form, titleFil: e.target.value })}
+              className="w-full rounded-xl border border-slu-gray-200 px-4 py-2.5 text-sm text-slu-black outline-none transition-colors focus:border-slu-blue focus:ring-2 focus:ring-slu-blue/20"
+            />
+          </div>
+
+          <div>
+            <label className="mb-1 block text-sm font-medium text-slu-gray-700">Description <span className="font-normal text-slu-gray-400">(English)</span></label>
             <textarea
               rows={2}
               value={form.description}
               onChange={(e) => setForm({ ...form, description: e.target.value })}
+              className="w-full resize-none rounded-xl border border-slu-gray-200 px-4 py-2.5 text-sm text-slu-black outline-none transition-colors focus:border-slu-blue focus:ring-2 focus:ring-slu-blue/20"
+            />
+          </div>
+
+          <div>
+            <label className="mb-1 block text-sm font-medium text-slu-gray-700">Description <span className="font-normal text-slu-gray-400">(Filipino — falls back to English if empty)</span></label>
+            <textarea
+              rows={2}
+              value={form.descriptionFil}
+              onChange={(e) => setForm({ ...form, descriptionFil: e.target.value })}
               className="w-full resize-none rounded-xl border border-slu-gray-200 px-4 py-2.5 text-sm text-slu-black outline-none transition-colors focus:border-slu-blue focus:ring-2 focus:ring-slu-blue/20"
             />
           </div>

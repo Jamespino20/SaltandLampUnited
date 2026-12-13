@@ -197,16 +197,16 @@ export default function TranslationsPage() {
         </div>
       )}
 
-      <div className="flex gap-4 overflow-hidden rounded-2xl border border-slu-gray-200 bg-white shadow-sm">
+      <div className="flex h-[calc(100dvh-16rem)] min-h-[540px] gap-4 overflow-hidden rounded-2xl border border-slu-gray-200 bg-white shadow-sm lg:sticky lg:top-4">
         {/* Namespace sidebar */}
-        <div className="hidden w-52 shrink-0 border-r border-slu-gray-200 bg-slu-gray-50 md:block">
+        <div className="hidden w-52 shrink-0 flex-col border-r border-slu-gray-200 bg-slu-gray-50 md:flex">
           <div className="border-b border-slu-gray-200 px-4 py-3">
             <div className="flex items-center gap-2 text-sm font-semibold text-slu-black">
               <Translate size={16} className="text-slu-gray-400" />
               Namespaces
             </div>
           </div>
-          <nav className="admin-scrollable max-h-[60vh] overflow-y-auto p-2">
+          <nav className="admin-scrollable flex-1 overflow-y-auto p-2">
             {Object.keys(namespaces).map((ns) => (
               <button
                 key={ns}

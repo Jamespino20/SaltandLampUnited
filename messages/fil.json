@@ -41,7 +41,11 @@
     },
     "facebook": {
       "title": "Sali sa FB page para sa mga update at para sumali.",
-      "description": "Manatiling konektado sa Salt and Lamp United sa pamamagitan ng aming opisyal na Facebook page. Makakuha ng mga pinakabagong update sa mga kaganapan, fellowship nights, at mga aktibidad ng komunidad — direkta mula sa aming feed."
+      "description": "Manatiling konektado sa Salt and Lamp United sa pamamagitan ng aming opisyal na Facebook page. Makakuha ng mga pinakabagong update sa mga kaganapan, fellowship nights, at mga aktibidad ng komunidad — direkta mula sa aming feed.",
+      "visitFacebook": "Bisitahin ang aming Facebook page",
+      "joinDiscord": "Sumali sa aming Discord",
+      "followUs": "Sundan kami",
+      "joinServer": "Sumali sa server"
     },
     "groups": {
       "title": "Gusto mo kaming makita?",
@@ -128,7 +132,36 @@
     "loadingSubmissions": "Naglo-load ng mga isinumite...",
     "shareWithCommunity": "Magbahagi sa Komunidad",
     "pubmats": "Mga Pubmat",
-    "pubmatsDescription": "Mga poster ng kaganapan, anunsyo, at mga materyal na sining mula sa komunidad."
+    "pubmatsDescription": "Mga poster ng kaganapan, anunsyo, at mga materyal na sining mula sa komunidad.",
+    "detailsSection": "Mga Detalye",
+    "aboutYou": "Tungkol sa Iyo",
+    "authorAge": "Edad",
+    "contactEmail": "Email sa Pakikipag-ugnayan",
+    "contactPhone": "Telepono",
+    "followUpOnly": "Para sa follow-up lamang",
+    "coverImage": "Larawan sa Pabalat",
+    "photoSection": "Larawan",
+    "contentDevotional": "Nilalaman ng Debosyon",
+    "contentTestimony": "Ang Iyong Patotoo",
+    "writeDevotional": "Isulat ang nilalaman ng iyong debosyon...",
+    "shareStory": "Ibahagi kung paano kumilos ang Diyos sa iyong buhay...",
+    "submitting": "Isinusumite...",
+    "cancelButton": "Kanselahin",
+    "submitConfirm": "Isumite",
+    "submitDevotionalTitle": "Magsumite ng Debosyon",
+    "submitDevotionalDesc": "Magbahagi ng debosyong nagpala sa iyo. Ang iyong isinusumite ay susuriin bago i-publish.",
+    "submitTestimonyDesc": "Nais naming marinig kung paano kumilos ang Diyos sa iyong buhay. Ang iyong kuwento ay maaaring magpalakas ng loob sa iba sa kanilang paglalakbay sa pananampalataya.",
+    "successDevotionalTitle": "Naisumite ang Debosyon!",
+    "successTestimonyTitle": "Naisumite ang Patotoo!",
+    "backToDevotionals": "Bumalik sa mga Debosyon",
+    "backToTestimonies": "Bumalik sa mga Patotoo",
+    "confirmDevotional": "Susuriin ng aming team ang iyong debosyon bago ito i-publish. Isumite na?",
+    "confirmTestimony": "Susuriin ng aming team ang iyong patotoo bago ito i-publish. Isumite na?",
+    "titlePlaceholder": "hal. Paglakad sa Biyaya"
+  },
+  "maintenance": {
+    "title": "Sumasailalim sa Maintenance",
+    "subtitle": "Kasalukuyan kaming nagsasagawa ng maintenance upang mapabuti ang iyong karanasan. Pakibalik-balikan po."
   },
   "contact": {
     "title": "Makipag-ugnayan",

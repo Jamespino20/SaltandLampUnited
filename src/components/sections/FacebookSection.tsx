@@ -3,10 +3,12 @@
 import { Reveal } from "@/components/animation/Reveal";
 import { FacebookLogo } from "@phosphor-icons/react";
 import { useSiteConfig } from "@/lib/useSiteConfig";
+import { useTranslations } from "next-intl";
 import { brand } from "@/lib/brand";
 
 export function FacebookSection() {
   const config = useSiteConfig();
+  const t = useTranslations("home");
   return (
     <section id="facebook" className="bg-slu-blue py-12 sm:py-16 md:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -14,11 +16,10 @@ export function FacebookSection() {
           {/* Copy */}
           <Reveal>
             <h2 className="text-2xl font-bold text-white sm:text-3xl md:text-4xl lg:text-5xl">
-              Connect with us
+              {t("facebook.title")}
             </h2>
             <p className="mt-4 text-base text-white/80 sm:mt-6 sm:text-lg">
-              Stay updated with our latest events, photos, and community
-              stories. Follow our page and join the conversation.
+              {t("facebook.description")}
             </p>
             <div className="mt-6 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:flex-wrap sm:items-center">
               <a
@@ -28,7 +29,7 @@ export function FacebookSection() {
                 className="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-semibold text-slu-blue transition-colors hover:bg-slu-offwhite"
               >
                 <FacebookLogo size={20} />
-                Visit our Facebook page
+                {t("facebook.visitFacebook")}
               </a>
               <a
                 href={brand.discordUrl}
@@ -73,7 +74,7 @@ export function FacebookSection() {
                     {config.facebookUrl.replace("https://", "")}
                   </p>
                   <p className="mt-1 text-xs font-medium text-white group-hover:underline sm:text-sm">
-                    Follow us &rarr;
+                    {t("facebook.followUs")} &rarr;
                   </p>
                 </div>
               </a>
@@ -104,10 +105,10 @@ export function FacebookSection() {
                     {config.siteName} Discord
                   </p>
                   <p className="truncate text-xs text-white/70 sm:text-sm">
-                    discord.gg/7Ma47W5BV
+                    {brand.discordUrl.replace("https://", "")}
                   </p>
                   <p className="mt-1 text-xs font-medium text-white group-hover:underline sm:text-sm">
-                    Join server &rarr;
+                    {t("facebook.joinServer")} &rarr;
                   </p>
                 </div>
               </a>

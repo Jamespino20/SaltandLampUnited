@@ -38,14 +38,17 @@ export async function PUT(
   const { id } = await params;
   try {
     const body = await request.json();
-    const { title, description, content, author, scriptureRef, imageUrl, publishedAt } = body;
+    const { title, titleFil, description, descriptionFil, content, contentFil, author, scriptureRef, imageUrl, publishedAt } = body;
 
     const devotional = await prisma.devotional.update({
       where: { id },
       data: {
         ...(title !== undefined && { title }),
+        ...(titleFil !== undefined && { titleFil: titleFil || null }),
         ...(description !== undefined && { description: description || null }),
+        ...(descriptionFil !== undefined && { descriptionFil: descriptionFil || null }),
         ...(content !== undefined && { content }),
+        ...(contentFil !== undefined && { contentFil: contentFil || null }),
         ...(author !== undefined && { author }),
         ...(scriptureRef !== undefined && { scriptureRef }),
         ...(imageUrl !== undefined && { imageUrl }),

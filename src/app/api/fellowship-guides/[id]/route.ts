@@ -25,26 +25,24 @@ export async function GET(
   }
 }
 
-export async function PUT(
-  request: Request,
-  { params }: { params: Promise<{ id: string }> }
-) {
+async function updateGuide(request: Request, id: string) {
   const authResult = await requireSession();
   if (authResult instanceof NextResponse) return authResult;
 
   const permError = await requirePermission(authResult.session, "pubmats:update");
   if (permError) return permError;
 
-  const { id } = await params;
   try {
     const body = await request.json();
-    const { title, description, fileUrl, thumbnailUrl, category } = body;
+    const { title, titleFil, description, descriptionFil, fileUrl, thumbnailUrl, category } = body;
 
     const guide = await prisma.fellowshipGuide.update({
       where: { id },
       data: {
         ...(title !== undefined && { title }),
+        ...(titleFil !== undefined && { titleFil }),
         ...(description !== undefined && { description }),
+        ...(descriptionFil !== undefined && { descriptionFil }),
         ...(fileUrl !== undefined && { fileUrl }),
         ...(thumbnailUrl !== undefined && { thumbnailUrl }),
         ...(category !== undefined && { category }),
@@ -64,6 +62,22 @@ export async function PUT(
       { status: 500 }
     );
   }
+}
+
+export async function PUT(
+  request: Request,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const { id } = await params;
+  return updateGuide(request, id);
+}
+
+export async function PATCH(
+  request: Request,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const { id } = await params;
+  return updateGuide(request, id);
 }
 
 export async function DELETE(

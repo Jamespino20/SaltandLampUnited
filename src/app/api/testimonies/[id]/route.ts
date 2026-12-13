@@ -69,7 +69,7 @@ export async function PUT(
   const { id } = await params;
   try {
     const body = await request.json();
-    const { authorName, authorAge, description, content, imageUrl, approved } = body;
+    const { authorName, authorAge, description, descriptionFil, content, contentFil, imageUrl, approved } = body;
 
     const testimony = await prisma.testimony.update({
       where: { id },
@@ -77,7 +77,9 @@ export async function PUT(
         ...(authorName !== undefined && { authorName }),
         ...(authorAge !== undefined && { authorAge }),
         ...(description !== undefined && { description: description || null }),
+        ...(descriptionFil !== undefined && { descriptionFil: descriptionFil || null }),
         ...(content !== undefined && { content }),
+        ...(contentFil !== undefined && { contentFil: contentFil || null }),
         ...(imageUrl !== undefined && { imageUrl }),
         ...(approved !== undefined && { approved }),
       },

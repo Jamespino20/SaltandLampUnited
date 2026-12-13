@@ -20,8 +20,11 @@ export default function DevotionalEditPage() {
   const [showSaveConfirm, setShowSaveConfirm] = useState(false);
   const [form, setForm] = useState({
     title: "",
+    titleFil: "",
     description: "",
+    descriptionFil: "",
     content: "",
+    contentFil: "",
     author: "",
     scriptureRef: "",
     imageUrl: "",
@@ -37,8 +40,11 @@ export default function DevotionalEditPage() {
           const d = res.data;
           setForm({
             title: d.title || "",
+            titleFil: d.titleFil || "",
             description: d.description || "",
+            descriptionFil: d.descriptionFil || "",
             content: d.content || "",
+            contentFil: d.contentFil || "",
             author: d.author || "",
             scriptureRef: d.scriptureRef || "",
             imageUrl: d.imageUrl || "",
@@ -64,8 +70,11 @@ export default function DevotionalEditPage() {
 
     const body = {
       title: form.title,
+      titleFil: form.titleFil || undefined,
       description: form.description || undefined,
+      descriptionFil: form.descriptionFil || undefined,
       content: form.content,
+      contentFil: form.contentFil || undefined,
       author: form.author || undefined,
       scriptureRef: form.scriptureRef || undefined,
       imageUrl: form.imageUrl || undefined,
@@ -136,7 +145,7 @@ export default function DevotionalEditPage() {
           <h2 className="text-sm font-semibold uppercase tracking-wide text-slu-gray-500">Details</h2>
 
           <div>
-            <label className="mb-1 block text-sm font-medium text-slu-gray-700">Title</label>
+            <label className="mb-1 block text-sm font-medium text-slu-gray-700">Title <span className="font-normal text-slu-gray-400">(English)</span></label>
             <input
               type="text"
               required
@@ -147,13 +156,36 @@ export default function DevotionalEditPage() {
           </div>
 
           <div>
+            <label className="mb-1 block text-sm font-medium text-slu-gray-700">Title <span className="font-normal text-slu-gray-400">(Filipino — falls back to English if empty)</span></label>
+            <input
+              type="text"
+              value={form.titleFil}
+              onChange={(e) => setForm({ ...form, titleFil: e.target.value })}
+              className="w-full rounded-xl border border-slu-gray-200 px-4 py-2.5 text-sm text-slu-black outline-none transition-colors focus:border-slu-blue focus:ring-2 focus:ring-slu-blue/20"
+            />
+          </div>
+
+          <div>
             <label className="mb-1 block text-sm font-medium text-slu-gray-700">
-              Short Description <span className="text-slu-gray-400">(shown in cards)</span>
+              Short Description <span className="text-slu-gray-400">(English, shown in cards)</span>
             </label>
             <textarea
               rows={2}
               value={form.description}
               onChange={(e) => setForm({ ...form, description: e.target.value })}
+              placeholder="A brief summary for the resource listing..."
+              className="w-full resize-none rounded-xl border border-slu-gray-200 px-4 py-2.5 text-sm text-slu-black outline-none transition-colors focus:border-slu-blue focus:ring-2 focus:ring-slu-blue/20"
+            />
+          </div>
+
+          <div>
+            <label className="mb-1 block text-sm font-medium text-slu-gray-700">
+              Short Description <span className="font-normal text-slu-gray-400">(Filipino — falls back to English if empty)</span>
+            </label>
+            <textarea
+              rows={2}
+              value={form.descriptionFil}
+              onChange={(e) => setForm({ ...form, descriptionFil: e.target.value })}
               placeholder="A brief summary for the resource listing..."
               className="w-full resize-none rounded-xl border border-slu-gray-200 px-4 py-2.5 text-sm text-slu-black outline-none transition-colors focus:border-slu-blue focus:ring-2 focus:ring-slu-blue/20"
             />
@@ -228,13 +260,23 @@ export default function DevotionalEditPage() {
         </div>
 
         {/* Right: Rich Text Editor */}
-        <div className="rounded-2xl border border-slu-gray-200 bg-white p-6 shadow-sm">
-          <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slu-gray-500">Content</h2>
-          <RichTextEditor
-            value={form.content}
-            onChange={(content) => setForm({ ...form, content })}
-            placeholder="Write your devotional content..."
-          />
+        <div className="space-y-5 rounded-2xl border border-slu-gray-200 bg-white p-6 shadow-sm">
+          <div>
+            <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slu-gray-500">Content <span className="font-normal normal-case">(English)</span></h2>
+            <RichTextEditor
+              value={form.content}
+              onChange={(content) => setForm({ ...form, content })}
+              placeholder="Write your devotional content..."
+            />
+          </div>
+          <div>
+            <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slu-gray-500">Content <span className="font-normal normal-case text-slu-gray-400">(Filipino — falls back to English if empty)</span></h2>
+            <RichTextEditor
+              value={form.contentFil}
+              onChange={(contentFil) => setForm({ ...form, contentFil })}
+              placeholder="Write your devotional content in Filipino..."
+            />
+          </div>
         </div>
       </form>
 

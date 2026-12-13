@@ -3,18 +3,23 @@
 import { useEffect, useState } from "react";
 import { Calendar, User, Heart, ArrowRight } from "@phosphor-icons/react";
 import Link from "next/link";
-import { useTranslations } from "next-intl";
+import { useTranslations, useLocale } from "next-intl";
 
 interface Testimony {
   id: string;
   authorName: string;
   authorAge?: number;
+  description?: string | null;
+  descriptionFil?: string | null;
   content: string;
+  contentFil?: string | null;
   createdAt: string;
 }
 
 export default function TestimoniesPage() {
   const t = useTranslations("testimonies");
+  const locale = useLocale();
+  const isFil = locale === "fil";
   const [testimonies, setTestimonies] = useState<Testimony[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -61,7 +66,9 @@ export default function TestimoniesPage() {
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {testimonies.map((ts) => {
               const date = new Date(ts.createdAt);
-              const excerpt = ts.content.replace(/<[^>]+>/g, "").slice(0, 150);
+              const description = isFil && ts.descriptionFil ? ts.descriptionFil : ts.description;
+              const body = isFil && ts.contentFil ? ts.contentFil : ts.content;
+              const excerpt = description || body.replace(/<[^>]+>/g, "").slice(0, 150);
               return (
                 <Link
                   key={ts.id}

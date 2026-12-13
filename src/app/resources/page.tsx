@@ -4,14 +4,17 @@ import { type ReactNode, FormEvent, useEffect, useState, useRef, useCallback } f
 import { BookOpen, Heart, PaperPlaneRight, CaretLeft, CaretRight, List, FilePdf } from "@phosphor-icons/react";
 import { WaveTransition } from "@/components/sections/WaveTransition";
 import { RichTextEditor } from "@/components/editor/RichTextEditor";
-import { useTranslations } from "next-intl";
+import { useTranslations, useLocale } from "next-intl";
 import Link from "next/link";
 
 type Devotional = {
   id: string;
   title: string;
+  titleFil?: string | null;
   description?: string | null;
+  descriptionFil?: string | null;
   content: string;
+  contentFil?: string | null;
   author?: string | null;
   scriptureRef?: string | null;
   imageUrl?: string | null;
@@ -22,14 +25,18 @@ type Testimony = {
   id: string;
   authorName: string;
   description?: string | null;
+  descriptionFil?: string | null;
   content: string;
+  contentFil?: string | null;
   createdAt: string;
 };
 
 type Pubmat = {
   id: string;
   title: string;
+  titleFil?: string | null;
   description?: string | null;
+  descriptionFil?: string | null;
   imageUrl: string;
   category?: string | null;
 };
@@ -37,7 +44,9 @@ type Pubmat = {
 type FellowshipGuide = {
   id: string;
   title: string;
+  titleFil?: string | null;
   description?: string | null;
+  descriptionFil?: string | null;
   fileUrl: string;
   thumbnailUrl?: string | null;
   category?: string | null;
@@ -62,6 +71,18 @@ function stripHtml(html: string): string {
 function decodeText(text: string | null | undefined): string {
   if (!text) return "";
   return decodeEntities(text);
+}
+
+function locTitle(item: { title: string; titleFil?: string | null }, isFil: boolean): string {
+  return isFil && item.titleFil ? item.titleFil : item.title;
+}
+
+function locDescription(item: { description?: string | null; descriptionFil?: string | null }, isFil: boolean): string {
+  return decodeText(isFil && item.descriptionFil ? item.descriptionFil : item.description);
+}
+
+function locContent(item: { content: string; contentFil?: string | null }, isFil: boolean): string {
+  return isFil && item.contentFil ? item.contentFil : item.content;
 }
 
 /* ── Infinite Carousel ── */
@@ -169,6 +190,8 @@ type Tab = (typeof TABS)[number];
 
 export default function ResourcesPage() {
   const t = useTranslations("resources");
+  const locale = useLocale();
+  const isFil = locale === "fil";
   const [devotionals, setDevotionals] = useState<Devotional[]>([]);
   const [testimonies, setTestimonies] = useState<Testimony[]>([]);
   const [pubmats, setPubmats] = useState<Pubmat[]>([]);
@@ -372,9 +395,9 @@ export default function ResourcesPage() {
                         className="block w-full rounded-2xl border border-slu-gray-200 bg-white p-6 transition-all hover:shadow-md"
                       >
                         <p className="text-xs font-semibold text-slu-blue">{item.scriptureRef || "Community reflection"}</p>
-                        <h3 className="mt-2 text-lg font-bold text-slu-black">{item.title}</h3>
+                        <h3 className="mt-2 text-lg font-bold text-slu-black">{locTitle(item, isFil)}</h3>
                         <p className="mt-2 text-sm leading-relaxed text-slu-gray-600 line-clamp-3">
-                          {decodeText(item.description) || stripHtml(item.content)}
+                          {locDescription(item, isFil) || stripHtml(locContent(item, isFil))}
                         </p>
                         {item.author && <p className="mt-3 text-xs font-semibold text-slu-gray-500">By {item.author}</p>}
                       </Link>
@@ -401,7 +424,7 @@ export default function ResourcesPage() {
                         className="block w-full rounded-2xl border border-slu-gray-200 bg-slu-gray-50 p-6 transition-all hover:shadow-md"
                       >
                         <p className="text-sm leading-relaxed text-slu-gray-600 line-clamp-3">
-                          {decodeText(item.description) || stripHtml(item.content)}
+                          {locDescription(item, isFil) || stripHtml(locContent(item, isFil))}
                         </p>
                         <p className="mt-3 text-xs font-semibold text-slu-gray-500">Shared by {item.authorName}</p>
                       </Link>
@@ -428,10 +451,10 @@ export default function ResourcesPage() {
                         className="block overflow-hidden rounded-2xl border border-slu-gray-200 bg-white transition-all hover:shadow-md"
                       >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={item.imageUrl} alt={item.title} className="aspect-[4/5] w-full object-cover" />
+                        <img src={item.imageUrl} alt={locTitle(item, isFil)} className="aspect-[4/5] w-full object-cover" />
                         <div className="p-4">
-                          <h3 className="font-bold text-slu-black">{item.title}</h3>
-                          {item.description && <p className="mt-1 text-sm text-slu-gray-500 line-clamp-2">{decodeText(item.description)}</p>}
+                          <h3 className="font-bold text-slu-black">{locTitle(item, isFil)}</h3>
+                          {locDescription(item, isFil) && <p className="mt-1 text-sm text-slu-gray-500 line-clamp-2">{locDescription(item, isFil)}</p>}
                           {item.category && <p className="mt-2 text-xs font-semibold text-slu-blue">{item.category}</p>}
                         </div>
                       </Link>
@@ -459,15 +482,15 @@ export default function ResourcesPage() {
                       >
                         {item.thumbnailUrl ? (
                           // eslint-disable-next-line @next/next/no-img-element
-                          <img src={item.thumbnailUrl} alt={item.title} className="aspect-[16/9] w-full object-cover" />
+                          <img src={item.thumbnailUrl} alt={locTitle(item, isFil)} className="aspect-[16/9] w-full object-cover" />
                         ) : (
                           <div className="flex aspect-[16/9] items-center justify-center bg-rose-50">
                             <FilePdf size={48} className="text-rose-300" />
                           </div>
                         )}
                         <div className="p-4">
-                          <h3 className="font-bold text-slu-black">{item.title}</h3>
-                          {item.description && <p className="mt-1 text-sm text-slu-gray-500 line-clamp-2">{decodeText(item.description)}</p>}
+                          <h3 className="font-bold text-slu-black">{locTitle(item, isFil)}</h3>
+                          {locDescription(item, isFil) && <p className="mt-1 text-sm text-slu-gray-500 line-clamp-2">{locDescription(item, isFil)}</p>}
                           {item.category && <p className="mt-2 text-xs font-semibold text-slu-blue">{item.category}</p>}
                         </div>
                       </Link>
@@ -510,14 +533,14 @@ export default function ResourcesPage() {
                         >
                           {dev.imageUrl ? (
                             // eslint-disable-next-line @next/next/no-img-element
-                            <img src={dev.imageUrl} alt={dev.title} className="aspect-[21/9] w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                            <img src={dev.imageUrl} alt={locTitle(dev, isFil)} className="aspect-[21/9] w-full object-cover transition-transform duration-500 group-hover:scale-105" />
                           ) : (
                             <div className="aspect-[21/9] w-full bg-gradient-to-br from-slu-navy to-slu-blue" />
                           )}
                           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
                           <div className="absolute bottom-0 left-0 p-6 sm:p-8 lg:p-10">
                             <p className="mb-2 text-xs font-bold uppercase tracking-wider text-slu-gold">Devotional</p>
-                            <h2 className="mb-2 text-2xl font-bold text-white sm:text-3xl lg:text-4xl">{dev.title}</h2>
+                            <h2 className="mb-2 text-2xl font-bold text-white sm:text-3xl lg:text-4xl">{locTitle(dev, isFil)}</h2>
                             {dev.author && <p className="text-sm text-white/70">By {dev.author}</p>}
                           </div>
                         </Link>
@@ -536,7 +559,7 @@ export default function ResourcesPage() {
                           <div className="absolute bottom-0 left-0 p-6 sm:p-8 lg:p-10">
                             <p className="mb-2 text-xs font-bold uppercase tracking-wider text-slu-gold">Testimony</p>
                             <h2 className="mb-2 text-2xl font-bold text-white sm:text-3xl lg:text-4xl">{ts.authorName}&apos;s Story</h2>
-                            <p className="line-clamp-2 text-sm text-white/70">{decodeText(ts.description) || stripHtml(ts.content)}</p>
+                            <p className="line-clamp-2 text-sm text-white/70">{locDescription(ts, isFil) || stripHtml(locContent(ts, isFil))}</p>
                           </div>
                         </Link>
                       );
@@ -550,11 +573,11 @@ export default function ResourcesPage() {
                           className="group relative block overflow-hidden rounded-2xl"
                         >
                           {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img src={pub.imageUrl} alt={pub.title} className="aspect-[21/9] w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                          <img src={pub.imageUrl} alt={locTitle(pub, isFil)} className="aspect-[21/9] w-full object-cover transition-transform duration-500 group-hover:scale-105" />
                           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
                           <div className="absolute bottom-0 left-0 p-6 sm:p-8 lg:p-10">
                             <p className="mb-2 text-xs font-bold uppercase tracking-wider text-slu-gold">Pubmat</p>
-                            <h2 className="mb-2 text-2xl font-bold text-white sm:text-3xl lg:text-4xl">{pub.title}</h2>
+                            <h2 className="mb-2 text-2xl font-bold text-white sm:text-3xl lg:text-4xl">{locTitle(pub, isFil)}</h2>
                             {pub.category && <p className="text-sm text-white/70">{pub.category}</p>}
                           </div>
                         </Link>
@@ -570,14 +593,14 @@ export default function ResourcesPage() {
                         >
                           {guide.thumbnailUrl ? (
                             // eslint-disable-next-line @next/next/no-img-element
-                            <img src={guide.thumbnailUrl} alt={guide.title} className="aspect-[21/9] w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                            <img src={guide.thumbnailUrl} alt={locTitle(guide, isFil)} className="aspect-[21/9] w-full object-cover transition-transform duration-500 group-hover:scale-105" />
                           ) : (
                             <div className="aspect-[21/9] w-full bg-gradient-to-br from-rose-500 to-rose-700" />
                           )}
                           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
                           <div className="absolute bottom-0 left-0 p-6 sm:p-8 lg:p-10">
                             <p className="mb-2 text-xs font-bold uppercase tracking-wider text-slu-gold">Fellowship Guide</p>
-                            <h2 className="mb-2 text-2xl font-bold text-white sm:text-3xl lg:text-4xl">{guide.title}</h2>
+                            <h2 className="mb-2 text-2xl font-bold text-white sm:text-3xl lg:text-4xl">{locTitle(guide, isFil)}</h2>
                             {guide.category && <p className="text-sm text-white/70">{guide.category}</p>}
                           </div>
                         </Link>
@@ -599,7 +622,7 @@ export default function ResourcesPage() {
                               >
                                 {dev.imageUrl ? (
                                   // eslint-disable-next-line @next/next/no-img-element
-                                  <img src={dev.imageUrl} alt={dev.title} className="h-24 w-24 shrink-0 rounded-xl object-cover sm:h-28 sm:w-28" />
+                                  <img src={dev.imageUrl} alt={locTitle(dev, isFil)} className="h-24 w-24 shrink-0 rounded-xl object-cover sm:h-28 sm:w-28" />
                                 ) : (
                                   <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-xl bg-slu-blue/10 sm:h-28 sm:w-28">
                                     <BookOpen size={24} className="text-slu-blue/40" />
@@ -610,8 +633,8 @@ export default function ResourcesPage() {
                                     <span className="font-semibold uppercase tracking-wider text-slu-blue">Devotional</span>
                                     {devDate && <span>{devDate.toLocaleDateString("en-US", { timeZone: "Asia/Manila", month: "short", day: "numeric", year: "numeric" })}</span>}
                                   </div>
-                                  <h3 className="truncate text-base font-bold text-slu-black group-hover:text-slu-blue sm:text-lg">{dev.title}</h3>
-                                  <p className="mt-1 line-clamp-2 text-sm text-slu-gray-600">{decodeText(dev.description) || stripHtml(dev.content)}</p>
+                                  <h3 className="truncate text-base font-bold text-slu-black group-hover:text-slu-blue sm:text-lg">{locTitle(dev, isFil)}</h3>
+                                  <p className="mt-1 line-clamp-2 text-sm text-slu-gray-600">{locDescription(dev, isFil) || stripHtml(locContent(dev, isFil))}</p>
                                   {dev.author && <p className="mt-1 text-xs text-slu-gray-500">{dev.author}</p>}
                                 </div>
                               </Link>
@@ -636,7 +659,7 @@ export default function ResourcesPage() {
                                     <span>{tsDate.toLocaleDateString("en-US", { timeZone: "Asia/Manila", month: "short", day: "numeric", year: "numeric" })}</span>
                                   </div>
                                   <h3 className="truncate text-base font-bold text-slu-black group-hover:text-slu-blue sm:text-lg">{ts.authorName}</h3>
-                                  <p className="mt-1 line-clamp-2 text-sm text-slu-gray-600">{decodeText(ts.description) || stripHtml(ts.content)}</p>
+                                  <p className="mt-1 line-clamp-2 text-sm text-slu-gray-600">{locDescription(ts, isFil) || stripHtml(locContent(ts, isFil))}</p>
                                 </div>
                               </Link>
                             );
@@ -651,14 +674,14 @@ export default function ResourcesPage() {
                                 className="group flex gap-4 p-4 transition-colors hover:bg-slu-gray-50 sm:p-5"
                               >
                                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                                <img src={pub.imageUrl} alt={pub.title} className="h-24 w-24 shrink-0 rounded-xl object-cover sm:h-28 sm:w-28" />
+                                <img src={pub.imageUrl} alt={locTitle(pub, isFil)} className="h-24 w-24 shrink-0 rounded-xl object-cover sm:h-28 sm:w-28" />
                                 <div className="flex min-w-0 flex-1 flex-col justify-center">
                                   <div className="mb-1 flex items-center gap-2 text-xs text-slu-gray-500">
                                     <span className="font-semibold uppercase tracking-wider text-slu-blue">Pubmat</span>
                                     {pub.category && <span>{pub.category}</span>}
                                   </div>
-                                  <h3 className="truncate text-base font-bold text-slu-black group-hover:text-slu-blue sm:text-lg">{pub.title}</h3>
-                                  {pub.description && <p className="mt-1 line-clamp-2 text-sm text-slu-gray-600">{decodeText(pub.description)}</p>}
+                                  <h3 className="truncate text-base font-bold text-slu-black group-hover:text-slu-blue sm:text-lg">{locTitle(pub, isFil)}</h3>
+                                  {locDescription(pub, isFil) && <p className="mt-1 line-clamp-2 text-sm text-slu-gray-600">{locDescription(pub, isFil)}</p>}
                                 </div>
                               </Link>
                             );
@@ -673,7 +696,7 @@ export default function ResourcesPage() {
                             >
                               {guide.thumbnailUrl ? (
                                 // eslint-disable-next-line @next/next/no-img-element
-                                <img src={guide.thumbnailUrl} alt={guide.title} className="h-24 w-24 shrink-0 rounded-xl object-cover sm:h-28 sm:w-28" />
+                                <img src={guide.thumbnailUrl} alt={locTitle(guide, isFil)} className="h-24 w-24 shrink-0 rounded-xl object-cover sm:h-28 sm:w-28" />
                               ) : (
                                 <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-xl bg-rose-50 sm:h-28 sm:w-28">
                                   <FilePdf size={24} className="text-rose-300" />
@@ -684,8 +707,8 @@ export default function ResourcesPage() {
                                   <span className="font-semibold uppercase tracking-wider text-slu-blue">Guide</span>
                                   {guide.category && <span>{guide.category}</span>}
                                 </div>
-                                <h3 className="truncate text-base font-bold text-slu-black group-hover:text-slu-blue sm:text-lg">{guide.title}</h3>
-                                {guide.description && <p className="mt-1 line-clamp-2 text-sm text-slu-gray-600">{decodeText(guide.description)}</p>}
+                                <h3 className="truncate text-base font-bold text-slu-black group-hover:text-slu-blue sm:text-lg">{locTitle(guide, isFil)}</h3>
+                                {locDescription(guide, isFil) && <p className="mt-1 line-clamp-2 text-sm text-slu-gray-600">{locDescription(guide, isFil)}</p>}
                               </div>
                             </Link>
                           );

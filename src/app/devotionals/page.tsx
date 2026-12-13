@@ -3,11 +3,15 @@
 import { useEffect, useState } from "react";
 import { Calendar, User, BookOpen, ArrowRight } from "@phosphor-icons/react";
 import Link from "next/link";
-import { useTranslations } from "next-intl";
+import { useTranslations, useLocale } from "next-intl";
 interface Devotional {
   id: string;
   title: string;
+  titleFil?: string | null;
+  description?: string | null;
+  descriptionFil?: string | null;
   content: string;
+  contentFil?: string | null;
   author?: string;
   scriptureRef?: string;
   imageUrl?: string;
@@ -16,6 +20,8 @@ interface Devotional {
 
 export default function DevotionalsPage() {
   const t = useTranslations("devotionals");
+  const locale = useLocale();
+  const isFil = locale === "fil";
   const [devotionals, setDevotionals] = useState<Devotional[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -58,6 +64,11 @@ export default function DevotionalsPage() {
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {devotionals.map((d) => {
               const date = new Date(d.publishedAt);
+              const title = isFil && d.titleFil ? d.titleFil : d.title;
+              const description = isFil && d.descriptionFil ? d.descriptionFil : d.description;
+              const excerpt =
+                description ||
+                d.content.replace(/<[^>]+>/g, "").slice(0, 150);
               return (
                 <Link
                   key={d.id}
@@ -68,7 +79,7 @@ export default function DevotionalsPage() {
                     <div className="h-48 overflow-hidden">
                       <img
                         src={d.imageUrl}
-                        alt={d.title}
+                        alt={title}
                         className="h-full w-full object-cover transition-transform group-hover:scale-105"
                       />
                     </div>
@@ -91,11 +102,14 @@ export default function DevotionalsPage() {
                       )}
                     </div>
                     <h2 className="mb-2 text-lg font-bold text-slu-black group-hover:text-slu-blue">
-                      {d.title}
+                      {title}
                     </h2>
                     {d.scriptureRef && (
                       <p className="mb-2 text-sm italic text-slu-gray-600">{d.scriptureRef}</p>
                     )}
+                    <p className="mb-3 line-clamp-3 text-sm text-slu-gray-600">
+                      {excerpt}
+                    </p>
                     <span className="inline-flex items-center gap-1 text-sm font-medium text-slu-blue">
                       {t("readMore")} <ArrowRight size={14} />
                     </span>
