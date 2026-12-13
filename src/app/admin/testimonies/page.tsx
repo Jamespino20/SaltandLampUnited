@@ -40,28 +40,57 @@ export default function TestimoniesPage() {
     fetchTestimonies();
   }, []);
 
+  const mutateTestimony = async (
+    url: string,
+    options: RequestInit,
+    fallbackMsg: string
+  ) => {
+    setError(null);
+    try {
+      const res = await fetch(url, options);
+      const json = await res.json().catch(() => null);
+      if (!res.ok || json?.success === false) {
+        throw new Error(json?.error || fallbackMsg);
+      }
+      await fetchTestimonies();
+      return true;
+    } catch (e) {
+      setError(e instanceof Error ? e.message : fallbackMsg);
+      return false;
+    }
+  };
+
   const handleApprove = async (id: string) => {
-    await fetch(`/api/testimonies/${id}`, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ approved: true }),
-    });
-    fetchTestimonies();
+    await mutateTestimony(
+      `/api/testimonies/${id}`,
+      {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ approved: true }),
+      },
+      "Failed to approve testimony"
+    );
   };
 
   const handleReject = async (id: string) => {
-    await fetch(`/api/testimonies/${id}`, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ approved: false }),
-    });
-    fetchTestimonies();
+    await mutateTestimony(
+      `/api/testimonies/${id}`,
+      {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ approved: false }),
+      },
+      "Failed to reject testimony"
+    );
   };
 
   const handleDelete = async (id: string) => {
-    await fetch(`/api/testimonies/${id}`, { method: "DELETE" });
-    fetchTestimonies();
-    setDeletingId(null);
+    const ok = await mutateTestimony(
+      `/api/testimonies/${id}`,
+      { method: "DELETE" },
+      "Failed to delete testimony"
+    );
+    if (ok) setDeletingId(null);
   };
 
   return (

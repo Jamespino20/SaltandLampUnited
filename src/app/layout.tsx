@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages } from "next-intl/server";
+import { connection } from "next/server";
 import { brand } from "@/lib/brand";
+import { isDecemberOnServer } from "@/lib/season";
 import { MainSiteChrome } from "@/components/layout/MainSiteChrome";
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/next";
@@ -33,7 +35,7 @@ export const metadata: Metadata = {
     ],
   },
   title: `${brand.name} | Youth Fellowship`,
-  description: `${brand.description}.`,
+  description: brand.description,
   keywords: [
     "youth fellowship",
     "Christian youth",
@@ -53,7 +55,6 @@ export const metadata: Metadata = {
     "lamp",
     "salt and lamp",
     "salt & lamp",
-    "",
   ],
   openGraph: {
     title: `${brand.name} Fellowship`,
@@ -92,13 +93,17 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const messages = await getMessages();
+  await connection();
+  const [messages, isDecember] = await Promise.all([
+    getMessages(),
+    Promise.resolve(isDecemberOnServer()),
+  ]);
 
   return (
     <html lang="en" className={aileron.variable}>
       <body className="min-h-screen bg-slu-offwhite text-slu-black antialiased">
         <NextIntlClientProvider messages={messages}>
-          <MainSiteChrome>{children}</MainSiteChrome>
+          <MainSiteChrome isDecember={isDecember}>{children}</MainSiteChrome>
         </NextIntlClientProvider>
         <Analytics />
         <SpeedInsights />

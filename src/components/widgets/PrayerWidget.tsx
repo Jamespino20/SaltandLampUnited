@@ -42,6 +42,7 @@ export function PrayerWidget() {
   const [message, setMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [theme, setTheme] = useState<"dark" | "light">("dark");
 
   useEffect(() => {
@@ -85,17 +86,21 @@ export function PrayerWidget() {
   const handleSubmit = async () => {
     if (!message.trim() || submitting) return;
     setSubmitting(true);
+    setError(null);
     try {
       const res = await fetch("/api/prayer-requests", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ message: message.trim() }),
       });
-      if (res.ok) {
+      const json = await res.json().catch(() => null);
+      if (res.ok && json?.success !== false) {
         setSubmitted(true);
+      } else {
+        setError(json?.error || "Could not send prayer request. Please try again.");
       }
     } catch {
-      // silent fail
+      setError("Network error. Please try again.");
     } finally {
       setSubmitting(false);
     }
@@ -105,6 +110,7 @@ export function PrayerWidget() {
     setOpen(false);
     setMessage("");
     setSubmitted(false);
+    setError(null);
   };
 
   return (
@@ -195,11 +201,19 @@ export function PrayerWidget() {
                   </label>
                   <textarea
                     value={message}
-                    onChange={(e) => setMessage(e.target.value)}
+                    onChange={(e) => {
+                      setMessage(e.target.value);
+                      if (error) setError(null);
+                    }}
                     rows={4}
                     placeholder="Type your prayer request here..."
                     className="w-full resize-none rounded-xl border border-slu-gray-200 px-4 py-3 text-sm text-slu-black outline-none transition-colors placeholder:text-slu-gray-400 focus:border-slu-blue focus:ring-2 focus:ring-slu-blue/20"
                   />
+                  {error && (
+                    <p className="mt-2 rounded-lg bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700">
+                      {error}
+                    </p>
+                  )}
                   <p className="mt-2 text-xs text-slu-gray-400">
                     This is anonymous. Only our admin team will see your
                     request.

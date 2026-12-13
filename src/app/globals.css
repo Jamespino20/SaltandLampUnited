@@ -600,3 +600,118 @@ body {
   animation-delay: -5s;
   animation-duration: 20s;
 }
+
+/* ---------- December Christmas decor (CodeMyUI-inspired pure CSS) ---------- */
+@keyframes slu-xmas-twinkle {
+  0%,
+  100% {
+    opacity: 0.45;
+    box-shadow: 0 2px 6px 1px var(--bulb-glow, rgba(251, 191, 36, 0.5));
+  }
+  50% {
+    opacity: 1;
+    box-shadow: 0 4px 16px 4px var(--bulb-glow, rgba(251, 191, 36, 0.9));
+  }
+}
+
+.slu-xmas-lights {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 90;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 0 12px;
+  margin: 0;
+  list-style: none;
+  pointer-events: none;
+  overflow: hidden;
+  height: 28px;
+}
+
+.slu-xmas-lights::before {
+  content: "";
+  position: absolute;
+  top: -10px;
+  left: -2%;
+  right: -2%;
+  height: 18px;
+  border-bottom: 1.5px solid rgba(148, 163, 184, 0.35);
+  border-radius: 50%;
+}
+
+.slu-xmas-bulb {
+  position: relative;
+  margin-top: 6px;
+  width: 9px;
+  height: 15px;
+  border-radius: 50% 50% 55% 55%;
+  background: var(--bulb-color, #fbbf24);
+  animation: slu-xmas-twinkle 2.2s ease-in-out infinite;
+  flex-shrink: 0;
+}
+
+.slu-xmas-bulb::before {
+  content: "";
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 5px;
+  height: 4px;
+  border-radius: 2px 2px 0 0;
+  background: #334155;
+}
+
+.slu-xmas-bulb:nth-child(even) {
+  margin-top: 8px;
+}
+
+@media (max-width: 640px) {
+  .slu-xmas-bulb:nth-child(2n) {
+    display: none;
+  }
+}
+
+@keyframes slu-snow-fall {
+  0% {
+    transform: translate3d(0, -10vh, 0);
+  }
+  100% {
+    transform: translate3d(0, 110vh, 0);
+  }
+}
+
+@keyframes slu-snow-sway {
+  0%,
+  100% {
+    margin-left: -14px;
+  }
+  50% {
+    margin-left: 14px;
+  }
+}
+
+.slu-snowflake {
+  position: fixed;
+  top: -10vh;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 0 6px rgba(147, 197, 253, 0.75);
+  animation-name: slu-snow-fall, slu-snow-sway;
+  animation-timing-function: linear, ease-in-out;
+  animation-iteration-count: infinite, infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slu-xmas-bulb {
+    animation: none;
+    opacity: 0.85;
+  }
+  .slu-snowflake {
+    display: none;
+  }
+}

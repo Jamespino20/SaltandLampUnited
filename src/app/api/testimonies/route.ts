@@ -1,14 +1,40 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { requirePermission, requireSession } from "@/lib/api-auth";
 
 export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
     const all = searchParams.get("all") === "true";
 
+    if (all) {
+      const authResult = await requireSession();
+      if (authResult instanceof NextResponse) return authResult;
+      const permError = await requirePermission(
+        authResult.session,
+        "testimonies:read"
+      );
+      if (permError) return permError;
+
+      const testimonies = await prisma.testimony.findMany({
+        orderBy: { createdAt: "desc" },
+      });
+      return NextResponse.json({ success: true, data: testimonies });
+    }
+
     const testimonies = await prisma.testimony.findMany({
-      where: all ? {} : { approved: true },
+      where: { approved: true },
       orderBy: { createdAt: "desc" },
+      select: {
+        id: true,
+        authorName: true,
+        authorAge: true,
+        description: true,
+        content: true,
+        imageUrl: true,
+        approved: true,
+        createdAt: true,
+      },
     });
     return NextResponse.json({ success: true, data: testimonies });
   } catch (error) {

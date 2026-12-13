@@ -42,7 +42,7 @@ const MODEL_COLUMNS: Record<AllowedModel, string[]> = {
   group: ["id", "name", "description", "meetingSchedule", "leader", "imageUrl", "createdAt"],
   resource: ["id", "title", "type", "content", "fileUrl", "thumbnailUrl", "createdAt"],
   user: ["id", "email", "name", "role", "createdAt"],
-  session: ["id", "userId", "token", "expiresAt", "lastActiveAt", "createdAt"],
+  session: ["id", "userId", "expiresAt", "lastActiveAt", "createdAt"],
   chatHistory: ["id", "sessionId", "role", "content", "createdAt"],
   auditLog: ["id", "userId", "action", "targetTable", "targetId", "ipAddress", "country", "city", "createdAt"],
   visitorLog: ["id", "sessionId", "path", "ipAddress", "country", "city", "createdAt"],
@@ -91,10 +91,32 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ success: false, error: "Model not found" }, { status: 400 });
     }
 
+    const isAdmin = authResult.session.user.role === "admin";
+
     if (inspectId) {
+      if (
+        model === "siteSetting" &&
+        !isAdmin &&
+        inspectId === "gemini_model_registry"
+      ) {
+        return NextResponse.json(
+          { success: false, error: "Forbidden" },
+          { status: 403 }
+        );
+      }
       const record = await prismaModel.findUnique({
         where: { id: inspectId },
       });
+      if (
+        model === "session" &&
+        record &&
+        typeof record === "object" &&
+        "token" in record
+      ) {
+        const { token: _t, ...safeRecord } = record as Record<string, unknown>;
+        void _t;
+        return NextResponse.json({ success: true, data: safeRecord });
+      }
       return NextResponse.json({ success: true, data: record });
     }
 
@@ -104,6 +126,9 @@ export async function GET(request: NextRequest) {
     );
 
     const where: Record<string, unknown> = {};
+    if (model === "siteSetting" && !isAdmin) {
+      where.key = { not: "gemini_model_registry" };
+    }
     if (search && searchableColumns.length > 0) {
       where.OR = searchableColumns.map((col) => ({
         [col]: { contains: search, mode: "insensitive" },
@@ -112,7 +137,7 @@ export async function GET(request: NextRequest) {
 
     const validSortField = columns.includes(sortField) ? sortField : "createdAt";
 
-    const [rows, total] = await Promise.all([
+    const [rawRows, total] = await Promise.all([
       prismaModel.findMany({
         where,
         orderBy: { [validSortField]: sortDir },
@@ -121,6 +146,18 @@ export async function GET(request: NextRequest) {
       }),
       prismaModel.count({ where }),
     ]);
+
+    const rows =
+      model === "session"
+        ? rawRows.map((row) => {
+            if (row && typeof row === "object" && "token" in row) {
+              const { token: _t, ...safeRow } = row as Record<string, unknown>;
+              void _t;
+              return safeRow;
+            }
+            return row;
+          })
+        : rawRows;
 
     return NextResponse.json({
       success: true,

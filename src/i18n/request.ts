@@ -58,7 +58,7 @@ async function getMergedTranslations(locale: string): Promise<Record<string, unk
 
   const jsonFlat = await loadJsonMessages(locale);
 
-  let dbFlat: Record<string, string> = {};
+  const dbFlat: Record<string, string> = {};
   try {
     const { prisma } = await import("@/lib/prisma");
     const dbTranslations = await prisma.translation.findMany({

@@ -23,6 +23,7 @@ const PLACEHOLDER = "/images/leads/placeholder.png";
 export function LeadersCarousel({ leaders, title, subtitle }: LeadersCarouselProps) {
   const [index, setIndex] = useState(0);
   const [perView, setPerView] = useState(1);
+  const touchStartX = useRef<number | null>(null);
 
   useEffect(() => {
     const compute = () => {
@@ -47,8 +48,6 @@ export function LeadersCarousel({ leaders, title, subtitle }: LeadersCarouselPro
   };
 
   const shift = 100 / perView;
-
-  const touchStartX = useRef<number | null>(null);
 
   const handleTouchStart = (e: React.TouchEvent) => {
     touchStartX.current = e.touches[0].clientX;

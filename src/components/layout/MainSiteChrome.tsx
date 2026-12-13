@@ -10,8 +10,15 @@ import { PageTransition } from "@/components/transition/PageTransition";
 import { LampyWidget } from "./LampyWidget";
 import { PrayerWidget } from "@/components/widgets/PrayerWidget";
 import { MaintenanceCheck } from "@/components/MaintenanceCheck";
+import { ChristmasDecor } from "./ChristmasDecor";
 
-export function MainSiteChrome({ children }: { children: React.ReactNode }) {
+export function MainSiteChrome({
+  children,
+  isDecember = false,
+}: {
+  children: React.ReactNode;
+  isDecember?: boolean;
+}) {
   const pathname = usePathname();
   const isAdmin = pathname.startsWith("/admin");
   const isLogin = pathname.startsWith("/login");
@@ -23,6 +30,7 @@ export function MainSiteChrome({ children }: { children: React.ReactNode }) {
 
   return (
     <MaintenanceCheck>
+      {isDecember && <ChristmasDecor />}
       <ScrollProgress />
       <LightOrb />
       <SmoothScroll>

@@ -128,6 +128,18 @@ export default function DatabaseViewerPage() {
   const currentModel = models.find((m) => m.key === selectedModel);
   const displayCols = meta?.columns || currentModel?.columns || [];
 
+  if (!canRead("database")) {
+    return (
+      <div className="flex flex-col items-center justify-center py-20 text-center">
+        <Database size={48} className="mb-4 text-slu-gray-300" />
+        <h2 className="text-lg font-semibold text-slu-black">Access Denied</h2>
+        <p className="mt-1 text-sm text-slu-gray-500">
+          You don&apos;t have permission to view the database.
+        </p>
+      </div>
+    );
+  }
+
   return (
     <div className="flex h-full gap-0 overflow-hidden rounded-2xl border border-slu-gray-200 bg-white shadow-sm">
       {/* Model sidebar */}
@@ -304,19 +316,7 @@ export default function DatabaseViewerPage() {
                     const start = Math.max(1, Math.min(page - 2, meta.totalPages - 4));
                     const p = start + i;
                     if (p > meta.totalPages) return null;
-  if (!canRead("database")) {
-    return (
-      <div className="flex flex-col items-center justify-center py-20 text-center">
-        <Database size={48} className="mb-4 text-slu-gray-300" />
-        <h2 className="text-lg font-semibold text-slu-black">Access Denied</h2>
-        <p className="mt-1 text-sm text-slu-gray-500">
-          You don&apos;t have permission to view the database.
-        </p>
-      </div>
-    );
-  }
-
-  return (
+                    return (
                       <button
                         key={p}
                         onClick={() => setPage(p)}

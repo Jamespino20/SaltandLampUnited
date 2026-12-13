@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { GearSix, Users, Globe, Bell, Warning, ArrowRight, Translate, Database, ShieldCheck, ShieldStar } from "@phosphor-icons/react";
+import { useSession } from "next-auth/react";
+import { GearSix, Users, Globe, Bell, Warning, ArrowRight, Translate, Database, ShieldCheck, ShieldStar, Cpu } from "@phosphor-icons/react";
 
 const settingSections = [
   {
@@ -52,9 +53,22 @@ const settingSections = [
     description: "Manage user roles and permissions.",
     href: "/admin/roles",
   },
+  {
+    icon: Cpu,
+    title: "AI Models",
+    description: "Inspect live Gemini model availability, routing, and probes.",
+    href: "/admin/ai",
+    adminOnly: true,
+  },
 ];
 
 export default function SettingsPage() {
+  const { data: session } = useSession();
+  const isAdmin = session?.user?.role === "admin";
+  const visibleSections = settingSections.filter(
+    (s) => !("adminOnly" in s && s.adminOnly) || isAdmin
+  );
+
   return (
     <div className="space-y-6">
       <div>
@@ -65,7 +79,7 @@ export default function SettingsPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        {settingSections.map((section) => {
+        {visibleSections.map((section) => {
           const content = (
             <>
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slu-gray-100 text-slu-gray-500">

@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireSession, requirePermission } from "@/lib/api-auth";
 import { logAudit, AUDIT_ACTIONS } from "@/lib/audit";
+import { auth } from "@/lib/auth";
+import { hasPermissionDB } from "@/lib/permissions";
 
 export async function GET(
   _request: Request,
@@ -16,6 +18,35 @@ export async function GET(
         { status: 404 }
       );
     }
+
+    const session = await auth();
+    const canReadAll = session?.user
+      ? await hasPermissionDB(session.user.role, "testimonies:read")
+      : false;
+
+    if (!testimony.approved) {
+      if (!session?.user) {
+        return NextResponse.json(
+          { success: false, error: "Unauthorized" },
+          { status: 401 }
+        );
+      }
+      if (!canReadAll) {
+        return NextResponse.json(
+          { success: false, error: "Forbidden" },
+          { status: 403 }
+        );
+      }
+    }
+
+    if (!canReadAll) {
+      const { contactEmail: _email, contactPhone: _phone, ...publicData } =
+        testimony;
+      void _email;
+      void _phone;
+      return NextResponse.json({ success: true, data: publicData });
+    }
+
     return NextResponse.json({ success: true, data: testimony });
   } catch {
     return NextResponse.json(

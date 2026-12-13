@@ -19,10 +19,19 @@ import {
   FilePdf,
   HandsPraying,
   IdentificationBadge,
+  Cpu,
 } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 
-const mainLinks = [
+interface AdminNavLink {
+  href: string;
+  label: string;
+  icon: typeof House;
+  perm: string | null;
+  adminOnly?: boolean;
+}
+
+const mainLinks: AdminNavLink[] = [
   { href: "/admin", label: "Dashboard", icon: House, perm: null },
   {
     href: "/admin/events",
@@ -61,6 +70,13 @@ const mainLinks = [
     label: "Prayer Requests",
     icon: HandsPraying,
     perm: null,
+  },
+  {
+    href: "/admin/ai",
+    label: "AI Models",
+    icon: Cpu,
+    perm: null,
+    adminOnly: true,
   },
   { href: "/admin/settings", label: "Settings", icon: GearSix, perm: null },
 ];
@@ -143,7 +159,9 @@ function AdminShellInner({ children }: { children: React.ReactNode }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const visibleMainLinks = mainLinks.filter(
-    (link) => !link.perm || hasPerm(link.perm),
+    (link) =>
+      (!link.adminOnly || role === "admin") &&
+      (!link.perm || hasPerm(link.perm)),
   );
 
   return (
