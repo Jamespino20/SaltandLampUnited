@@ -181,7 +181,7 @@ function AdminShellInner({ children }: { children: React.ReactNode }) {
       >
         <div className="flex h-16 items-center gap-3 border-b border-white/10 px-5">
           <img
-            src="/images/SaltandLampWhiteTransparent.svg"
+            src="/images/LOGO_WHITE.svg"
             alt="SLU"
             className="h-8 w-auto"
           />

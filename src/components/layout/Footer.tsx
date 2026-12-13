@@ -24,7 +24,7 @@ export function Footer() {
             {/* SLU pill badge */}
             <div className="flex justify-start">
               <img
-                src="/images/BlueWhitePill.webp"
+                src="/images/LOGO_WHITE_TEXT.svg"
                 alt={config.siteName}
                 className="h-12 w-auto opacity-90 drop-shadow-[0_0_24px_rgba(255,221,150,0.45)]"
               />

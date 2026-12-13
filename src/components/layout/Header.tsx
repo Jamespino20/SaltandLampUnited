@@ -103,8 +103,8 @@ export function Header() {
             <img
               src={
                 isDark
-                  ? "/images/SaltandLampWhiteTransparent.svg"
-                  : "/images/SaltandLampBlueTransparent.svg"
+                  ? "/images/LOGO_WHITE.svg"
+                  : "/images/LOGO_BLUE.svg"
               }
               alt="Salt and Lamp United"
               className="h-full w-full object-contain"

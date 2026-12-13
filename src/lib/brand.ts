@@ -11,5 +11,5 @@ export const brand = {
   independenceNote:
     "Salt and Lamp United (SLU) is not related nor affiliated to any school, college, university, organizations, churches, or denominations; as it is an independent Christian community as of 2026.",
   brandDisclaimer:
-    "Formerly known as Salt and Light United. We rebranded to Salt and Lamp United due to oversaturation of the name from other churches and organizations sharing a similar identity. Our mission and community remain the same.",
+    "Formerly known as Salt and Light United. Our mission and community remain the same.",
 } as const;
