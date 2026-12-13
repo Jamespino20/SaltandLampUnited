@@ -17,12 +17,17 @@ import {
 import { brand } from "@/lib/brand";
 import { Markdown } from "@/lib/markdown";
 import { getChatSessionId } from "@/lib/chat-session";
+import { MessageTelemetry } from "@/components/chat/MessageTelemetry";
 
 interface Message {
   id: string;
   role: "user" | "assistant";
   content: string;
   followUp?: boolean;
+  modelUsed?: string;
+  durationMs?: number;
+  tokensPerSecond?: number | null;
+  thinkingLogs?: string[];
 }
 
 const suggestedPrompts = [
@@ -136,6 +141,7 @@ export function LampyChat({ open, onClose }: LampyChatProps) {
           messages: payload,
           sessionId: getChatSessionId(),
           conversationId: cid,
+          surface: "widget",
         }),
       });
       const data = await res.json();
@@ -146,6 +152,10 @@ export function LampyChat({ open, onClose }: LampyChatProps) {
           ? data.data.content
           : data.error ?? "Sorry, something went wrong. Please try again.",
         followUp: data.success ? data.data.followUp === true : false,
+        modelUsed: data.success ? data.data.modelUsed : undefined,
+        durationMs: data.success ? data.data.durationMs : undefined,
+        tokensPerSecond: data.success ? data.data.tokensPerSecond : undefined,
+        thinkingLogs: data.success ? data.data.thinkingLogs : undefined,
       };
       setMessages((prev) => [...prev, aiMessage]);
     } catch {
@@ -230,6 +240,13 @@ export function LampyChat({ open, onClose }: LampyChatProps) {
                         {msg.role === "assistant" ? (
                           <>
                             <Markdown content={msg.content} />
+                            <MessageTelemetry
+                              compact
+                              modelUsed={msg.modelUsed}
+                              durationMs={msg.durationMs}
+                              tokensPerSecond={msg.tokensPerSecond}
+                              thinkingLogs={msg.thinkingLogs}
+                            />
                             {msg.followUp && (
                               <button
                                 type="button"

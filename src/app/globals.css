@@ -627,8 +627,7 @@ body {
   margin: 0;
   list-style: none;
   pointer-events: none;
-  overflow: hidden;
-  height: 28px;
+  overflow: visible;
 }
 
 .slu-xmas-lights::before {

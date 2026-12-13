@@ -57,10 +57,28 @@ function renderInline(text: string, keyPrefix: string): React.ReactNode[] {
 }
 
 export function Markdown({ content }: { content: string }) {
-  const blocks = content.split(/\n{2,}/);
+  const lines = content.replace(/\r\n/g, "\n").split("\n");
   const nodes: React.ReactNode[] = [];
   let listBuf: { ordered: boolean; items: string[] } | null = null;
+  let paraBuf: string[] = [];
   let key = 0;
+
+  const flushPara = () => {
+    if (paraBuf.length === 0) return;
+    const parts = paraBuf;
+    paraBuf = [];
+    const k = key++;
+    nodes.push(
+      <p key={k} className="my-1.5 leading-relaxed first:mt-0 last:mb-0">
+        {parts.map((p, i) => (
+          <React.Fragment key={i}>
+            {i > 0 && <br />}
+            {renderInline(p, `p-${k}-${i}`)}
+          </React.Fragment>
+        ))}
+      </p>
+    );
+  };
 
   const flushList = () => {
     if (!listBuf) return;
@@ -86,70 +104,62 @@ export function Markdown({ content }: { content: string }) {
     }
   };
 
-  for (const raw of blocks) {
-    const block = raw.trim();
-    if (!block) continue;
-    const lines = block.split("\n").map((l) => l.trim());
+  for (const rawLine of lines) {
+    const trimmed = rawLine.trim();
+    if (!trimmed) {
+      flushPara();
+      flushList();
+      continue;
+    }
 
-    // Headings
-    const h = block.match(/^(#{1,3})\s+([\s\S]*)$/);
+    const h = trimmed.match(/^(#{1,3})\s+(.+)$/);
     if (h) {
+      flushPara();
       flushList();
       const level = h[1].length;
-      const text = h[2].replace(/\n/g, " ");
+      const text = h[2].trim();
       const k = key++;
-      if (level === 1)
+      if (level === 1) {
         nodes.push(
           <p key={k} className="mt-2 text-[15px] font-bold">
             {renderInline(text, `h-${k}`)}
           </p>
         );
-      else if (level === 2)
+      } else if (level === 2) {
         nodes.push(
           <p key={k} className="mt-2 text-sm font-bold">
             {renderInline(text, `h-${k}`)}
           </p>
         );
-      else
+      } else {
         nodes.push(
           <p key={k} className="mt-2 text-[13px] font-bold">
             {renderInline(text, `h-${k}`)}
           </p>
         );
+      }
       continue;
     }
 
-    // List block?
-    const isList = lines.every((l) => /^([-*]|\d+[.)])\s+/.test(l));
-    if (isList) {
-      const ordered = /^\d+[.)]\s+/.test(lines[0]);
-      const items = lines.map((l) =>
-        l.replace(/^([-*]|\d+[.)])\s+/, "")
-      );
+    const listMatch = trimmed.match(/^([-*]|\d+[.)])\s+(.+)$/);
+    if (listMatch) {
+      flushPara();
+      const ordered = /^\d+[.)]$/.test(listMatch[1]);
+      const itemText = listMatch[2];
       if (listBuf && listBuf.ordered === ordered) {
-        listBuf.items.push(...items);
+        listBuf.items.push(itemText);
       } else {
         flushList();
-        listBuf = { ordered, items };
+        listBuf = { ordered, items: [itemText] };
       }
       continue;
     }
 
     flushList();
-    const k = key++;
-    // Preserve single line breaks within a paragraph
-    const parts = block.split("\n");
-    nodes.push(
-      <p key={k} className="my-1.5 leading-relaxed first:mt-0 last:mb-0">
-        {parts.map((p, i) => (
-          <React.Fragment key={i}>
-            {i > 0 && <br />}
-            {renderInline(p, `p-${k}-${i}`)}
-          </React.Fragment>
-        ))}
-      </p>
-    );
+    paraBuf.push(trimmed);
   }
+
+  flushPara();
   flushList();
 
   return <div className="markdown-body">{nodes}</div>;

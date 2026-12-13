@@ -131,7 +131,7 @@
   - `GEMINI_API_KEY`
   - `AUTH_SECRET`
   - `SALTANDLAMPUNITED_CRONSECRET` & `CRON_SECRET`
-- [x] Migrate ESLint 9 flat config (`eslint.config.mjs`) so `npm run lint` passes non-interactively (`npm run lint` → 0 errors)
+- [ ] Migrate ESLint 9 flat config (`eslint.config.mjs`) so `npm run lint` passes non-interactively
 - [ ] Confirm `prisma generate` runs cleanly on every Vercel build (`postinstall` in `package.json`)
 
 ---

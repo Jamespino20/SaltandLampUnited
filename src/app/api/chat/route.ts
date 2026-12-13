@@ -1,12 +1,14 @@
 import { NextResponse } from "next/server";
-import { chatWithSLUFull } from "@/lib/gemini";
+import { ChatSurface, chatWithSLUFull } from "@/lib/gemini";
 import { prisma } from "@/lib/prisma";
 import { ChatMessage } from "@/types";
 
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { messages, sessionId, conversationId } = body;
+    const { messages, sessionId, conversationId, surface } = body;
+    const chatSurface: ChatSurface =
+      surface === "full-chat" ? "full-chat" : "widget";
 
     if (!Array.isArray(messages) || messages.length === 0) {
       return NextResponse.json(
@@ -22,7 +24,9 @@ export async function POST(request: Request) {
       })
     );
 
-    const result = await chatWithSLUFull(validMessages);
+    const result = await chatWithSLUFull(validMessages, undefined, {
+      surface: chatSurface,
+    });
 
     // Persist if a conversationId was supplied (defensive: models may not exist yet).
     if (conversationId && typeof conversationId === "string" && !conversationId.startsWith("local-")) {
@@ -77,7 +81,12 @@ export async function POST(request: Request) {
         content: result.text,
         complexity: result.complexity,
         modelUsed: result.modelUsed,
-        followUp: result.complexity === "complex",
+        durationMs: result.durationMs,
+        tokensPerSecond: result.tokensPerSecond,
+        tokenUsage: result.tokenUsage,
+        thinkingLogs: result.thinkingLogs,
+        followUp:
+          chatSurface !== "full-chat" && result.complexity === "complex",
       },
     });
   } catch (error) {

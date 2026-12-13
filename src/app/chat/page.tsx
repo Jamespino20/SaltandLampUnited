@@ -13,11 +13,16 @@ import {
 } from "@phosphor-icons/react";
 import { Markdown } from "@/lib/markdown";
 import { getChatSessionId } from "@/lib/chat-session";
+import { MessageTelemetry } from "@/components/chat/MessageTelemetry";
 
 interface Message {
   id: string;
   role: "user" | "assistant";
   content: string;
+  modelUsed?: string;
+  durationMs?: number;
+  tokensPerSecond?: number | null;
+  thinkingLogs?: string[];
 }
 
 interface Conversation {
@@ -142,10 +147,16 @@ export default function ChatPage() {
       if (data.success && data.data?.messages) {
         setMessages(
           data.data.messages.map(
-            (m: { id: string; role: string; content: string }) => ({
+            (m: {
+              id: string;
+              role: string;
+              content: string;
+              modelUsed?: string | null;
+            }) => ({
               id: m.id,
               role: m.role === "user" ? "user" : "assistant",
               content: m.content,
+              modelUsed: m.modelUsed ?? undefined,
             })
           )
         );
@@ -250,6 +261,7 @@ export default function ChatPage() {
           messages: payload,
           sessionId,
           conversationId: convoId,
+          surface: "full-chat",
         }),
       });
       const data = await res.json();
@@ -261,6 +273,10 @@ export default function ChatPage() {
           content: data.success
             ? data.data.content
             : data.error ?? "Sorry, something went wrong.",
+          modelUsed: data.success ? data.data.modelUsed : undefined,
+          durationMs: data.success ? data.data.durationMs : undefined,
+          tokensPerSecond: data.success ? data.data.tokensPerSecond : undefined,
+          thinkingLogs: data.success ? data.data.thinkingLogs : undefined,
         },
       ]);
       if (sessionId) fetchList(sessionId);
@@ -418,7 +434,15 @@ export default function ChatPage() {
                     }`}
                   >
                     {msg.role === "assistant" ? (
-                      <Markdown content={msg.content} />
+                      <>
+                        <Markdown content={msg.content} />
+                        <MessageTelemetry
+                          modelUsed={msg.modelUsed}
+                          durationMs={msg.durationMs}
+                          tokensPerSecond={msg.tokensPerSecond}
+                          thinkingLogs={msg.thinkingLogs}
+                        />
+                      </>
                     ) : (
                       msg.content
                     )}

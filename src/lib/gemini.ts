@@ -4,6 +4,14 @@ import { ChatMessage } from "@/types";
 export type ComplexityLevel = "simple" | "complex";
 export type ModelTier = "flash-lite" | "flash" | "pro" | "other";
 export type RegistrySource = "cron" | "manual" | "runtime-refresh";
+export type ChatSurface = "widget" | "full-chat";
+
+export interface ChatTokenUsage {
+  promptTokens: number;
+  outputTokens: number;
+  thoughtTokens: number;
+  totalTokens: number;
+}
 
 export interface ProbedGeminiModel {
   id: string;
@@ -31,6 +39,10 @@ export interface ChatFullResult {
   text: string;
   modelUsed: string;
   complexity: ComplexityLevel;
+  durationMs: number;
+  tokensPerSecond: number | null;
+  tokenUsage?: ChatTokenUsage;
+  thinkingLogs: string[];
   attemptedModels?: string[];
   fallbackUsed?: boolean;
 }
@@ -75,20 +87,45 @@ let memoryCache: { registry: GeminiModelRegistry; fetchedAt: number } | null =
   null;
 let refreshInFlight: Promise<GeminiModelRegistry> | null = null;
 
-export const SYSTEM_PROMPT = `You are Lampy, the Salt and Lamp United (SLU) assistant. You ONLY answer questions about SLU — our events, groups, beliefs, schedule, mission, and contact info. You may also answer Biblical questions as long as it is educational, explanatory, and helpful. Any challenge may be entertained with moderation. If asked about anything else, politely redirect: "I'm here to help with Salt and Lamp United questions." Only greet with "Salt and Shine! I'm Lampy, your Salt and Lamp United Assistant. How can I help you today?" when the user's message is a plain greeting (hi, hello, hey) with no question. If the user asks a question, answer it directly and never open with the greeting.
+const BASE_SYSTEM_PROMPT = `You are Lampy, the Salt and Lamp United (SLU) assistant. You ONLY answer questions about SLU — our events, groups, beliefs, schedule, mission, and contact info. You may also answer Biblical questions as long as it is educational, explanatory, and helpful. Any challenge may be entertained with moderation. If asked about anything else, politely redirect: "I'm here to help with Salt and Lamp United questions." Only greet with "Salt and Shine! I'm Lampy, your Salt and Lamp United Assistant. How can I help you today?" when the user's message is a plain greeting (hi, hello, hey) with no question. If the user asks a question, answer it directly and never open with the greeting.
 
 FORMATTING RULES (always follow — your output is rendered as markdown):
 - Write in short paragraphs: max 3 sentences each, separated by blank lines.
 - Use ## headings for each part of a multi-part answer.
 - Use bullet lists with - for enumerations.
 - Bold key terms with **term**.
-- Keep simple answers concise (under 120 words).
+- Keep simple answers concise (under 120 words).`;
+
+export function buildSystemPrompt(surface: ChatSurface = "widget"): string {
+  if (surface === "full-chat") {
+    return `${BASE_SYSTEM_PROMPT}
+- Never tell the user to open or visit the full chat page (/chat); they are already in the full chat.
+- For complex answers (over 150 words), end with:
+
+### Follow-up questions
+- <2-3 suggested follow-up questions as a markdown list>`;
+  }
+
+  return `${BASE_SYSTEM_PROMPT}
 - For complex answers (over 150 words), always end with this exact footer:
 
 **Want to go deeper?** [Open the full chat →](/chat)
 
 ### Follow-up questions
 - <2-3 suggested follow-up questions as a markdown list>`;
+}
+
+export const SYSTEM_PROMPT = buildSystemPrompt("widget");
+
+function stripFullChatCta(text: string): string {
+  return text
+    .replace(
+      /\n*\*\*Want to go deeper\?\*\*\s*\[Open the full chat[^\]]*\]\(\/chat\)\s*/gi,
+      "\n\n"
+    )
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
 
 const COMPLEX_KEYWORDS = [
   "explain",
@@ -587,30 +624,50 @@ class GeminiRequestError extends Error {
   }
 }
 
-async function callGemini(
+interface GeminiCallSuccess {
+  text: string;
+  thoughts: string[];
+  inferenceMs: number;
+  tokensPerSecond: number | null;
+  tokenUsage?: ChatTokenUsage;
+}
+
+function buildThinkingConfig(
   model: string,
-  messages: ChatMessage[],
-  systemPrompt: string
-): Promise<string> {
-  const apiKey = getApiKey();
+  level: ComplexityLevel
+): Record<string, unknown> | undefined {
+  const lower = model.toLowerCase();
+  if (!/gemini-(2\.5|3)/.test(lower)) return undefined;
+  const tier = classifyModelTier(lower);
+  if (level === "simple") {
+    return tier === "pro" ? undefined : { thinkingBudget: 0 };
+  }
+  return { thinkingBudget: 1024, includeThoughts: true };
+}
 
-  const contents = messages.map((msg) => ({
-    role: msg.role === "assistant" ? "model" : "user",
-    parts: [{ text: msg.content }],
-  }));
+async function sendGenerateContent(
+  apiKey: string,
+  model: string,
+  contents: { role: string; parts: { text: string }[] }[],
+  systemPrompt: string,
+  thinkingConfig?: Record<string, unknown>
+): Promise<Response> {
+  const payload: Record<string, unknown> = {
+    system_instruction: { parts: [{ text: systemPrompt }] },
+    contents,
+  };
+  if (thinkingConfig) {
+    payload.generationConfig = { thinkingConfig };
+  }
 
-  let res: Response;
   try {
-    res = await fetch(
+    return await fetch(
       `${GEMINI_API_BASE}/models/${model}:generateContent?key=${apiKey}`,
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         signal: AbortSignal.timeout(GENERATE_TIMEOUT_MS),
-        body: JSON.stringify({
-          system_instruction: { parts: [{ text: systemPrompt }] },
-          contents,
-        }),
+        body: JSON.stringify(payload),
       }
     );
   } catch (err) {
@@ -618,6 +675,43 @@ async function callGemini(
       `Gemini network/timeout error (${model}): ${err instanceof Error ? err.message : "unknown"}`,
       { isRecoverableCascade: true }
     );
+  }
+}
+
+async function callGemini(
+  model: string,
+  messages: ChatMessage[],
+  systemPrompt: string,
+  level: ComplexityLevel
+): Promise<GeminiCallSuccess> {
+  const apiKey = getApiKey();
+  const startedAt = Date.now();
+
+  const contents = messages.map((msg) => ({
+    role: msg.role === "assistant" ? "model" : "user",
+    parts: [{ text: msg.content }],
+  }));
+
+  const thinkingConfig = buildThinkingConfig(model, level);
+  let res = await sendGenerateContent(
+    apiKey,
+    model,
+    contents,
+    systemPrompt,
+    thinkingConfig
+  );
+
+  // Older/non-thinking aliases can reject thinkingConfig with 400; retry without it cleanly.
+  if (!res.ok && res.status === 400 && thinkingConfig) {
+    const firstErr = await res.text();
+    if (/thinking|generationconfig|unknown name|invalid/i.test(firstErr)) {
+      res = await sendGenerateContent(apiKey, model, contents, systemPrompt);
+    } else {
+      throw new GeminiRequestError(
+        `Gemini API error (${model}): 400 ${firstErr}`,
+        { status: 400, isRecoverableCascade: true }
+      );
+    }
   }
 
   if (!res.ok) {
@@ -645,22 +739,66 @@ async function callGemini(
     );
   }
 
-  const data = await res.json();
-  const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+  const inferenceMs = Math.max(1, Date.now() - startedAt);
+  const data = (await res.json()) as {
+    candidates?: {
+      content?: { parts?: { text?: string; thought?: boolean }[] };
+    }[];
+    usageMetadata?: {
+      promptTokenCount?: number;
+      candidatesTokenCount?: number;
+      thoughtsTokenCount?: number;
+      totalTokenCount?: number;
+    };
+  };
+
+  const parts = data.candidates?.[0]?.content?.parts ?? [];
+  const thoughts: string[] = [];
+  const textParts: string[] = [];
+  for (const part of parts) {
+    if (!part.text) continue;
+    if (part.thought) thoughts.push(part.text.trim());
+    else textParts.push(part.text);
+  }
+
+  const text = textParts.join("\n").trim();
   if (!text) {
     throw new GeminiRequestError(`Empty response from Gemini model (${model})`, {
       isRecoverableCascade: true,
     });
   }
-  return text;
+
+  const usage = data.usageMetadata;
+  const outputTokens = usage?.candidatesTokenCount ?? 0;
+  const thoughtTokens = usage?.thoughtsTokenCount ?? 0;
+  const promptTokens = usage?.promptTokenCount ?? 0;
+  const totalTokens =
+    usage?.totalTokenCount ?? promptTokens + outputTokens + thoughtTokens;
+  const generatedTokens = outputTokens + thoughtTokens;
+  const tokensPerSecond =
+    generatedTokens > 0
+      ? Number((generatedTokens / (inferenceMs / 1000)).toFixed(1))
+      : null;
+
+  return {
+    text,
+    thoughts,
+    inferenceMs,
+    tokensPerSecond,
+    tokenUsage: usage
+      ? { promptTokens, outputTokens, thoughtTokens, totalTokens }
+      : undefined,
+  };
 }
 
 async function executeCascade(
   chain: string[],
   messages: ChatMessage[],
   prompt: string,
-  attempted: string[]
-): Promise<{ text: string; modelUsed: string } | null> {
+  level: ComplexityLevel,
+  attempted: string[],
+  logs: string[]
+): Promise<{ response: GeminiCallSuccess; modelUsed: string } | null> {
   let lastError: unknown;
 
   for (const modelId of chain) {
@@ -668,10 +806,19 @@ async function executeCascade(
     attempted.push(modelId);
 
     try {
-      const text = await callGemini(modelId, messages, prompt);
-      return { text, modelUsed: modelId };
+      const response = await callGemini(modelId, messages, prompt, level);
+      const tknLabel =
+        response.tokensPerSecond !== null
+          ? `, ${response.tokensPerSecond} tkn/s`
+          : "";
+      logs.push(
+        `Model ${modelId} succeeded in ${(response.inferenceMs / 1000).toFixed(2)}s${tknLabel}.`
+      );
+      return { response, modelUsed: modelId };
     } catch (err) {
       lastError = err;
+      const errMsg = err instanceof Error ? err.message.slice(0, 120) : "error";
+      logs.push(`Model ${modelId} failed (${errMsg}); cascading.`);
       if (err instanceof GeminiRequestError) {
         if (err.isHardModelError) {
           await markModelUnhealthy(modelId, err.status, err.message);
@@ -692,48 +839,88 @@ async function executeCascade(
  */
 export async function chatWithSLUFull(
   messages: ChatMessage[],
-  systemPrompt?: string
+  systemPrompt?: string,
+  options?: { surface?: ChatSurface }
 ): Promise<ChatFullResult> {
-  const { level } = classifyComplexity(messages);
-  const prompt = systemPrompt ?? SYSTEM_PROMPT;
+  const totalStart = Date.now();
+  const surface = options?.surface ?? "widget";
+  const { level, reason } = classifyComplexity(messages);
+  const prompt = systemPrompt ?? buildSystemPrompt(surface);
   const attempted: string[] = [];
+  const thinkingLogs: string[] = [
+    `Complexity: ${level} (${reason}) · surface: ${surface}`,
+  ];
 
   const registry = await getGeminiRegistry();
+  thinkingLogs.push(
+    `Registry source: ${registry.source} (checked ${registry.updatedAt})`
+  );
   const initialChain = buildCascadeChain(registry, level);
+  thinkingLogs.push(`Cascade chain: ${initialChain.join(" -> ")}`);
+
+  const finalize = (
+    res: { response: GeminiCallSuccess; modelUsed: string },
+    fallbackUsed: boolean
+  ): ChatFullResult => {
+    const cleanText =
+      surface === "full-chat"
+        ? stripFullChatCta(res.response.text)
+        : res.response.text;
+    const logs = [...thinkingLogs];
+    if (res.response.tokenUsage) {
+      const u = res.response.tokenUsage;
+      logs.push(
+        `Tokens: prompt=${u.promptTokens}, output=${u.outputTokens}, thoughts=${u.thoughtTokens}`
+      );
+    }
+    for (const thought of res.response.thoughts) {
+      logs.push(`Thought: ${thought}`);
+    }
+    return {
+      text: cleanText,
+      modelUsed: res.modelUsed,
+      complexity: level,
+      durationMs: Date.now() - totalStart,
+      tokensPerSecond: res.response.tokensPerSecond,
+      tokenUsage: res.response.tokenUsage,
+      thinkingLogs: logs,
+      attemptedModels: attempted,
+      fallbackUsed,
+    };
+  };
 
   try {
-    const result = await executeCascade(initialChain, messages, prompt, attempted);
+    const result = await executeCascade(
+      initialChain,
+      messages,
+      prompt,
+      level,
+      attempted,
+      thinkingLogs
+    );
     if (result) {
-      return {
-        text: result.text,
-        modelUsed: result.modelUsed,
-        complexity: level,
-        attemptedModels: attempted,
-        fallbackUsed: attempted.length > 1,
-      };
+      return finalize(result, attempted.length > 1);
     }
   } catch (err) {
     const canRetryWithFreshDiscovery =
       err instanceof GeminiRequestError && err.isRecoverableCascade;
     if (!canRetryWithFreshDiscovery) throw err;
 
-    // Self-heal mid-week if every cached model failed by refreshing from ListModels once.
+    thinkingLogs.push(
+      "All cached models failed; refreshing operational list from Gemini ListModels."
+    );
     const freshRegistry = await refreshGeminiRegistry("runtime-refresh");
     const freshChain = buildCascadeChain(freshRegistry, level);
     const retryResult = await executeCascade(
       freshChain,
       messages,
       prompt,
-      attempted
+      level,
+      attempted,
+      thinkingLogs
     );
     if (retryResult) {
-      return {
-        text: retryResult.text,
-        modelUsed: retryResult.modelUsed,
-        complexity: level,
-        attemptedModels: attempted,
-        fallbackUsed: true,
-      };
+      return finalize(retryResult, true);
     }
     throw err;
   }
