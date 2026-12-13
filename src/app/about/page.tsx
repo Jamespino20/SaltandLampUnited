@@ -12,10 +12,12 @@ import {
 import { brand } from "@/lib/brand";
 import { Reveal } from "@/components/animation/Reveal";
 import { WaveTransition } from "@/components/sections/WaveTransition";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { LeadersCarousel, type LeaderCard } from "@/components/sections/LeadersCarousel";
 
 interface ApiLeader extends LeaderCard {
+  roleFil?: string | null;
+  descriptionFil?: string | null;
   section?: string;
   order?: number;
 }
@@ -25,9 +27,12 @@ const fallbackLeaders: ApiLeader[] = [
     id: "fallback-cassy",
     name: "Jhulia Cassandra B. Baduria",
     role: "Executive Directives Lead",
+    roleFil: "Pinuno ng Executive Directives",
     imageUrl: "/images/leads/cassy.png",
     description:
       "Founded Salt and Lamp United in the year 2025 with a heart to build a Christ-centered community where students can know Christ, grow together in faith, and be a light to those around them.",
+    descriptionFil:
+      "Itinatag ang Salt and Lamp United noong 2025 na may pusong bumuo ng komunidad na nakasentro kay Kristo kung saan makikilala ng mga estudyante si Kristo, lalago nang sama-sama sa pananampalataya, at magiging ilaw sa mga nakapaligid sa kanila.",
     section: "organization",
     order: 0,
   },
@@ -35,9 +40,12 @@ const fallbackLeaders: ApiLeader[] = [
     id: "fallback-rain",
     name: "Rain Timothy D. Raymundo",
     role: "OIC Assist Directives / Creatives Lead",
+    roleFil: "Pinuno ng OIC Assist Directives / Creatives",
     imageUrl: "/images/leads/rain.png",
     description:
       "One of the core members of Salt and Lamp United, led many fellowships and gatherings as well as inviting members.",
+    descriptionFil:
+      "Isa sa mga pangunahing miyembro ng Salt and Lamp United, nanguna sa maraming fellowship at pagtitipon at nag-imbita ng mga miyembro.",
     section: "organization",
     order: 1,
   },
@@ -45,9 +53,12 @@ const fallbackLeaders: ApiLeader[] = [
     id: "fallback-james",
     name: "James Bryant D. Espino",
     role: "Publications Assist Lead",
+    roleFil: "Pinuno ng Publications Assist",
     imageUrl: "/images/leads/james.png",
     description:
       "Handles SLU's web development and published materials. Also the author of Dawn of Dilemmas, a Biblically-inspired sci-fantasy story saga project.",
+    descriptionFil:
+      "Nangangalaga sa web development at mga published materials ng SLU. Siya rin ang may-akda ng Dawn of Dilemmas, isang Biblikal na inspiradong sci-fantasy story saga project.",
     section: "organization",
     order: 2,
   },
@@ -55,9 +66,12 @@ const fallbackLeaders: ApiLeader[] = [
     id: "fallback-nia",
     name: "Nia C. Dela Cruz",
     role: "Publications Assist Lead",
+    roleFil: "Pinuno ng Publications Assist",
     imageUrl: "/images/leads/nia.png",
     description:
       "Manages SLU's social media captions and contributes to small creatives work for Salt and Lamp United.",
+    descriptionFil:
+      "Nangangalaga sa mga social media caption ng SLU at nag-aambag sa maliliit na gawaing creatives para sa Salt and Lamp United.",
     section: "organization",
     order: 3,
   },
@@ -70,6 +84,8 @@ function phoneHref(phone: string): string {
 
 export default function AboutPage() {
   const t = useTranslations("about");
+  const locale = useLocale();
+  const isFil = locale === "fil";
   const [apiLeaders, setApiLeaders] = useState<ApiLeader[] | null>(null);
 
   useEffect(() => {
@@ -85,7 +101,12 @@ export default function AboutPage() {
       .catch(() => setApiLeaders(fallbackLeaders));
   }, []);
 
-  const leaders = apiLeaders ?? fallbackLeaders;
+  const leaders: ApiLeader[] = (apiLeaders ?? fallbackLeaders).map((l) => ({
+    ...l,
+    role: isFil && l.roleFil ? l.roleFil : l.role,
+    description:
+      isFil && l.descriptionFil ? l.descriptionFil : l.description,
+  }));
   const organizationLeaders = leaders.filter(
     (l) => (l.section ?? "organization") === "organization"
   );

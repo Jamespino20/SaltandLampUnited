@@ -141,11 +141,13 @@ model PrayerRequest {
 }
 
 model Leader {
-  id          String   @id @default(cuid())
-  name        String
-  role        String
-  description String?  @db.Text
-  imageUrl    String?
+  id             String   @id @default(cuid())
+  name           String
+  role           String
+  roleFil        String?
+  description    String?  @db.Text
+  descriptionFil String?  @db.Text
+  imageUrl       String?
   section     String   @default("organization")
   order       Int      @default(0)
   createdAt   DateTime @default(now())

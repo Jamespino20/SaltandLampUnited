@@ -33,7 +33,7 @@ export async function POST(request: Request) {
 
   try {
     const body = await request.json();
-    const { name, role, description, imageUrl, section, order } = body;
+    const { name, role, roleFil, description, descriptionFil, imageUrl, section, order } = body;
 
     if (!name) {
       return NextResponse.json(
@@ -58,7 +58,9 @@ export async function POST(request: Request) {
       data: {
         name,
         role,
+        roleFil: roleFil ?? null,
         description: description ?? null,
+        descriptionFil: descriptionFil ?? null,
         imageUrl: imageUrl ?? null,
         section,
         order: order !== undefined && order !== null && order !== "" ? Number(order) : 0,

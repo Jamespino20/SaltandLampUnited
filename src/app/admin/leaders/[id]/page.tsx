@@ -21,7 +21,9 @@ export default function LeaderEditPage() {
   const [form, setForm] = useState({
     name: "",
     role: "",
+    roleFil: "",
     description: "",
+    descriptionFil: "",
     imageUrl: "",
     section: "organization",
     order: "1",
@@ -37,7 +39,9 @@ export default function LeaderEditPage() {
           setForm({
             name: d.name || "",
             role: d.role || "",
+            roleFil: d.roleFil || "",
             description: d.description || "",
+            descriptionFil: d.descriptionFil || "",
             imageUrl: d.imageUrl || "",
             section: d.section || "organization",
             order: String(d.order ?? 1),
@@ -58,7 +62,9 @@ export default function LeaderEditPage() {
     const body = {
       name: form.name,
       role: form.role,
+      roleFil: form.roleFil || undefined,
       description: form.description || undefined,
+      descriptionFil: form.descriptionFil || undefined,
       imageUrl: form.imageUrl || undefined,
       section: form.section,
       order: form.order === "" ? 1 : Number(form.order),
@@ -166,7 +172,7 @@ export default function LeaderEditPage() {
 
         <div>
           <label className="mb-1 block text-sm font-medium text-slu-gray-700">
-            Role
+            Role <span className="font-normal text-slu-gray-400">(English)</span>
           </label>
           <input
             type="text"
@@ -179,12 +185,36 @@ export default function LeaderEditPage() {
 
         <div>
           <label className="mb-1 block text-sm font-medium text-slu-gray-700">
-            Description
+            Role <span className="font-normal text-slu-gray-400">(Filipino — falls back to English if empty)</span>
+          </label>
+          <input
+            type="text"
+            value={form.roleFil}
+            onChange={(e) => setForm({ ...form, roleFil: e.target.value })}
+            className="w-full rounded-xl border border-slu-gray-200 px-4 py-2.5 text-sm text-slu-black outline-none transition-colors focus:border-slu-blue focus:ring-2 focus:ring-slu-blue/20"
+          />
+        </div>
+
+        <div>
+          <label className="mb-1 block text-sm font-medium text-slu-gray-700">
+            Description <span className="font-normal text-slu-gray-400">(English)</span>
           </label>
           <textarea
             rows={4}
             value={form.description}
             onChange={(e) => setForm({ ...form, description: e.target.value })}
+            className="w-full rounded-xl border border-slu-gray-200 px-4 py-2.5 text-sm text-slu-black outline-none transition-colors focus:border-slu-blue focus:ring-2 focus:ring-slu-blue/20"
+          />
+        </div>
+
+        <div>
+          <label className="mb-1 block text-sm font-medium text-slu-gray-700">
+            Description <span className="font-normal text-slu-gray-400">(Filipino — falls back to English if empty)</span>
+          </label>
+          <textarea
+            rows={4}
+            value={form.descriptionFil}
+            onChange={(e) => setForm({ ...form, descriptionFil: e.target.value })}
             className="w-full rounded-xl border border-slu-gray-200 px-4 py-2.5 text-sm text-slu-black outline-none transition-colors focus:border-slu-blue focus:ring-2 focus:ring-slu-blue/20"
           />
         </div>

@@ -39,7 +39,7 @@ async function updateLeader(request: Request, id: string) {
 
   try {
     const body = await request.json();
-    const { name, role, description, imageUrl, section, order } = body;
+    const { name, role, roleFil, description, descriptionFil, imageUrl, section, order } = body;
 
     if (section !== undefined && section !== "organization" && section !== "circle") {
       return NextResponse.json(
@@ -53,7 +53,9 @@ async function updateLeader(request: Request, id: string) {
       data: {
         ...(name !== undefined && { name }),
         ...(role !== undefined && { role }),
+        ...(roleFil !== undefined && { roleFil }),
         ...(description !== undefined && { description }),
+        ...(descriptionFil !== undefined && { descriptionFil }),
         ...(imageUrl !== undefined && { imageUrl }),
         ...(section !== undefined && { section }),
         ...(order !== undefined && {
