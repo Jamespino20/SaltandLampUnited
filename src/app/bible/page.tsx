@@ -1,6 +1,6 @@
-﻿"use client";
+"use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import {
   BookOpen,
@@ -10,88 +10,17 @@ import {
   MagnifyingGlass,
 } from "@phosphor-icons/react";
 import { WaveTransition } from "@/components/sections/WaveTransition";
+import { TypableSelect, type TypableOption } from "@/components/ui/TypableSelect";
+import {
+  BOOKS,
+  TRANSLATIONS,
+  getBookById,
+  getChapterVerseCount,
+} from "@/lib/bible-data";
+import { parseReference } from "@/lib/bible-ref";
+import type { PhraseCandidate } from "@/app/api/bible/phrase/route";
 
 const API = "https://api.midvash.com/v1";
-
-const TRANSLATIONS = [
-  { id: "niv", name: "NIV", title: "New International Version", lang: "en" },
-  { id: "esv", name: "ESV", title: "English Standard Version", lang: "en" },
-  { id: "kjv", name: "KJV", title: "King James Version", lang: "en" },
-  { id: "web", name: "WEB", title: "World English Bible", lang: "en" },
-  { id: "asv", name: "ASV", title: "American Standard Version", lang: "en" },
-  { id: "bbe", name: "BBE", title: "Bible in Basic English", lang: "en" },
-  { id: "darby", name: "Darby", title: "Darby Bible", lang: "en" },
-  { id: "bnb", name: "BNB", title: "Banal na Bibliya (Tagalog)", lang: "tl" },
-];
-
-const BOOKS = [
-  { id: "genesis", name: "Genesis", chapters: 50, testament: "old" },
-  { id: "exodus", name: "Exodus", chapters: 40, testament: "old" },
-  { id: "leviticus", name: "Leviticus", chapters: 27, testament: "old" },
-  { id: "numbers", name: "Numbers", chapters: 36, testament: "old" },
-  { id: "deuteronomy", name: "Deuteronomy", chapters: 34, testament: "old" },
-  { id: "joshua", name: "Joshua", chapters: 24, testament: "old" },
-  { id: "judges", name: "Judges", chapters: 21, testament: "old" },
-  { id: "ruth", name: "Ruth", chapters: 4, testament: "old" },
-  { id: "1-samuel", name: "1 Samuel", chapters: 31, testament: "old" },
-  { id: "2-samuel", name: "2 Samuel", chapters: 24, testament: "old" },
-  { id: "1-kings", name: "1 Kings", chapters: 22, testament: "old" },
-  { id: "2-kings", name: "2 Kings", chapters: 25, testament: "old" },
-  { id: "1-chronicles", name: "1 Chronicles", chapters: 29, testament: "old" },
-  { id: "2-chronicles", name: "2 Chronicles", chapters: 36, testament: "old" },
-  { id: "ezra", name: "Ezra", chapters: 10, testament: "old" },
-  { id: "nehemiah", name: "Nehemiah", chapters: 13, testament: "old" },
-  { id: "esther", name: "Esther", chapters: 10, testament: "old" },
-  { id: "job", name: "Job", chapters: 42, testament: "old" },
-  { id: "psalms", name: "Psalms", chapters: 150, testament: "old" },
-  { id: "proverbs", name: "Proverbs", chapters: 31, testament: "old" },
-  { id: "ecclesiastes", name: "Ecclesiastes", chapters: 12, testament: "old" },
-  { id: "song-of-solomon", name: "Song of Solomon", chapters: 8, testament: "old" },
-  { id: "isaiah", name: "Isaiah", chapters: 66, testament: "old" },
-  { id: "jeremiah", name: "Jeremiah", chapters: 52, testament: "old" },
-  { id: "lamentations", name: "Lamentations", chapters: 5, testament: "old" },
-  { id: "ezekiel", name: "Ezekiel", chapters: 48, testament: "old" },
-  { id: "daniel", name: "Daniel", chapters: 12, testament: "old" },
-  { id: "hosea", name: "Hosea", chapters: 14, testament: "old" },
-  { id: "joel", name: "Joel", chapters: 3, testament: "old" },
-  { id: "amos", name: "Amos", chapters: 9, testament: "old" },
-  { id: "obadiah", name: "Obadiah", chapters: 1, testament: "old" },
-  { id: "jonah", name: "Jonah", chapters: 4, testament: "old" },
-  { id: "micah", name: "Micah", chapters: 7, testament: "old" },
-  { id: "nahum", name: "Nahum", chapters: 3, testament: "old" },
-  { id: "habakkuk", name: "Habakkuk", chapters: 3, testament: "old" },
-  { id: "zephaniah", name: "Zephaniah", chapters: 3, testament: "old" },
-  { id: "haggai", name: "Haggai", chapters: 2, testament: "old" },
-  { id: "zechariah", name: "Zechariah", chapters: 14, testament: "old" },
-  { id: "malachi", name: "Malachi", chapters: 4, testament: "old" },
-  { id: "matthew", name: "Matthew", chapters: 28, testament: "new" },
-  { id: "mark", name: "Mark", chapters: 16, testament: "new" },
-  { id: "luke", name: "Luke", chapters: 24, testament: "new" },
-  { id: "john", name: "John", chapters: 21, testament: "new" },
-  { id: "acts", name: "Acts", chapters: 28, testament: "new" },
-  { id: "romans", name: "Romans", chapters: 16, testament: "new" },
-  { id: "1-corinthians", name: "1 Corinthians", chapters: 16, testament: "new" },
-  { id: "2-corinthians", name: "2 Corinthians", chapters: 13, testament: "new" },
-  { id: "galatians", name: "Galatians", chapters: 6, testament: "new" },
-  { id: "ephesians", name: "Ephesians", chapters: 6, testament: "new" },
-  { id: "philippians", name: "Philippians", chapters: 4, testament: "new" },
-  { id: "colossians", name: "Colossians", chapters: 4, testament: "new" },
-  { id: "1-thessalonians", name: "1 Thessalonians", chapters: 5, testament: "new" },
-  { id: "2-thessalonians", name: "2 Thessalonians", chapters: 3, testament: "new" },
-  { id: "1-timothy", name: "1 Timothy", chapters: 6, testament: "new" },
-  { id: "2-timothy", name: "2 Timothy", chapters: 4, testament: "new" },
-  { id: "titus", name: "Titus", chapters: 3, testament: "new" },
-  { id: "philemon", name: "Philemon", chapters: 1, testament: "new" },
-  { id: "hebrews", name: "Hebrews", chapters: 13, testament: "new" },
-  { id: "james", name: "James", chapters: 5, testament: "new" },
-  { id: "1-peter", name: "1 Peter", chapters: 5, testament: "new" },
-  { id: "2-peter", name: "2 Peter", chapters: 3, testament: "new" },
-  { id: "1-john", name: "1 John", chapters: 5, testament: "new" },
-  { id: "2-john", name: "2 John", chapters: 1, testament: "new" },
-  { id: "3-john", name: "3 John", chapters: 1, testament: "new" },
-  { id: "jude", name: "Jude", chapters: 1, testament: "new" },
-  { id: "revelation", name: "Revelation", chapters: 22, testament: "new" },
-];
 
 interface VerseData {
   verse: number;
@@ -104,6 +33,29 @@ interface PassageData {
   translation: string;
 }
 
+function escapeRegExp(s: string): string {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+/** Wrap matching words in <mark>; plain text when no words match. */
+function renderHighlighted(text: string, words: string[]): ReactNode {
+  if (words.length === 0) return text;
+  const lower = new Set(words.map((w) => w.toLowerCase()));
+  const pattern = new RegExp(`(${words.map(escapeRegExp).join("|")})`, "gi");
+  return text.split(pattern).map((part, i) =>
+    lower.has(part.toLowerCase()) ? (
+      <mark
+        key={i}
+        className="rounded bg-amber-200/70 px-0.5 text-inherit"
+      >
+        {part}
+      </mark>
+    ) : (
+      <span key={i}>{part}</span>
+    )
+  );
+}
+
 export default function BiblePage() {
   const t = useTranslations("bible");
   const [translation, setTranslation] = useState("niv");
@@ -114,24 +66,89 @@ export default function BiblePage() {
   const [passage, setPassage] = useState<PassageData | null>(null);
   const [loading, setLoading] = useState(false);
   const [customRef, setCustomRef] = useState("");
+  const [refError, setRefError] = useState<string | null>(null);
+  const [phrase, setPhrase] = useState("");
+  const [phraseLoading, setPhraseLoading] = useState(false);
+  const [candidates, setCandidates] = useState<PhraseCandidate[]>([]);
+  const [highlightWords, setHighlightWords] = useState<string[]>([]);
 
-  const currentBook = BOOKS.find((b) => b.id === selectedBook);
-  const [maxVerse, setMaxVerse] = useState(50);
+  const currentBook = getBookById(selectedBook);
+  const exactChapterVerses = getChapterVerseCount(selectedBook, chapter);
+  const [apiChapterVerses, setApiChapterVerses] = useState<number | null>(null);
+  const maxVerse = apiChapterVerses ?? exactChapterVerses;
+
+  const translationOptions: TypableOption[] = useMemo(
+    () =>
+      TRANSLATIONS.map((v) => ({
+        value: v.id,
+        label: `${v.name} - ${v.title}`,
+        keywords: `${v.id} ${v.lang}`,
+      })),
+    []
+  );
+
+  const bookOptions: TypableOption[] = useMemo(
+    () =>
+      BOOKS.map((b) => ({
+        value: b.id,
+        label: b.name,
+        keywords: b.id,
+        group: b.testament === "old" ? "Old Testament" : "New Testament",
+      })),
+    []
+  );
+
+  const fromVerseOptions: TypableOption[] = useMemo(
+    () => [
+      { value: "", label: "From" },
+      ...Array.from({ length: maxVerse }, (_, i) => {
+        const num = String(i + 1);
+        return { value: num, label: num };
+      }),
+    ],
+    [maxVerse]
+  );
+
+  const toVerseOptions: TypableOption[] = useMemo(
+    () => [
+      { value: "", label: "To" },
+      ...Array.from({ length: maxVerse }, (_, i) => i + 1)
+        .filter((v) => verseStart === null || v >= verseStart)
+        .map((v) => {
+          const num = String(v);
+          return { value: num, label: num };
+        }),
+    ],
+    [maxVerse, verseStart]
+  );
 
   async function fetchPassage() {
     setLoading(true);
+    setRefError(null);
     try {
       let url: string;
       if (customRef.trim()) {
-        const parsed = await fetch(
-          `${API}/parse?q=${encodeURIComponent(customRef.trim())}`
-        );
-        const parsedData = await parsed.json();
-        if (parsedData.data) {
-          const d = parsedData.data;
-          url = `${API}/${translation}/${d.book_slug}/${d.chapter}${d.verse_start ? `/${d.verse_start}${d.verse_end && d.verse_end !== d.verse_start ? `-${d.verse_end}` : ""}` : ""}`;
+        // Zero-latency local validation first: exact references skip /parse.
+        const local = parseReference(customRef.trim());
+        if (!local.ok && local.kind === "out-of-range") {
+          setRefError(local.error);
+          setPassage(null);
+          return;
+        }
+        if (local.ok) {
+          const r = local.ref;
+          url = `${API}/${translation}/${r.bookId}/${r.chapter}${r.verseStart !== null ? `/${r.verseStart}${r.verseEnd !== null && r.verseEnd !== r.verseStart ? `-${r.verseEnd}` : ""}` : ""}`;
         } else {
-          throw new Error("Could not parse reference");
+          const parsed = await fetch(
+            `${API}/parse?q=${encodeURIComponent(customRef.trim())}`
+          );
+          const parsedData = await parsed.json();
+          if (parsedData.data) {
+            const d = parsedData.data;
+            url = `${API}/${translation}/${d.book_slug}/${d.chapter}${d.verse_start ? `/${d.verse_start}${d.verse_end && d.verse_end !== d.verse_start ? `-${d.verse_end}` : ""}` : ""}`;
+          } else {
+            throw new Error("Could not parse reference");
+          }
         }
       } else if (verseStart !== null && verseEnd !== null && verseEnd !== verseStart) {
         url = `${API}/${translation}/${selectedBook}/${chapter}/${verseStart}-${verseEnd}`;
@@ -163,8 +180,12 @@ export default function BiblePage() {
 
       const bookName = currentBook?.name || d.bookName || selectedBook;
       const refDisplay = meta?.reference || d.reference || customRef || `${bookName} ${chapter}`;
-      const verseCount = meta?.total || d.verses?.length || verses.length;
-      setMaxVerse(Math.max(verseCount + 5, 50));
+
+      // Only trust API verse total for exact upper bound when fetching a full chapter.
+      if (!customRef.trim() && verseStart === null) {
+        const fullCount = meta?.total || d.verses?.length || verses.length;
+        setApiChapterVerses(fullCount > 0 ? fullCount : null);
+      }
 
       setPassage({
         reference: refDisplay,
@@ -177,6 +198,50 @@ export default function BiblePage() {
       setLoading(false);
     }
   }
+
+  async function submitPhrase() {
+    const text = phrase.trim();
+    if (!text || phraseLoading) return;
+    setPhraseLoading(true);
+    setCandidates([]);
+    try {
+      const res = await fetch("/api/bible/phrase", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phrase: text }),
+      });
+      const data = await res.json();
+      if (data.success && Array.isArray(data.data?.candidates)) {
+        setCandidates(data.data.candidates);
+        const words = Array.from(
+          new Set(
+            text
+              .toLowerCase()
+              .split(/[^a-z']+/)
+              .filter((w) => w.length > 3)
+          )
+        );
+        setHighlightWords(words);
+      }
+    } catch {
+      // stay silent — user can still browse manually
+    } finally {
+      setPhraseLoading(false);
+    }
+  }
+
+  function applyCandidate(c: PhraseCandidate) {
+    setSelectedBook(c.bookId);
+    setChapter(c.chapter);
+    setVerseStart(c.verseStart);
+    setVerseEnd(c.verseEnd ?? c.verseStart);
+    setCustomRef("");
+    setRefError(null);
+  }
+
+  useEffect(() => {
+    setApiChapterVerses(null);
+  }, [selectedBook, chapter]);
 
   useEffect(() => {
     if (!customRef.trim()) {
@@ -241,17 +306,13 @@ export default function BiblePage() {
                 <label className="mb-1.5 block text-sm font-semibold text-slu-black">
                   {t("selectVersion")}
                 </label>
-                <select
+                <TypableSelect
+                  options={translationOptions}
                   value={translation}
-                  onChange={(e) => setTranslation(e.target.value)}
-                  className="w-full rounded-xl border border-slu-gray-200 bg-[#F0F0F0] px-3 py-2.5 text-sm text-slu-black focus:border-slu-blue focus:outline-none focus:ring-2 focus:ring-slu-blue/20"
-                >
-                  {TRANSLATIONS.map((v) => (
-                    <option key={v.id} value={v.id}>
-                      {v.name} - {v.title}
-                    </option>
-                  ))}
-                </select>
+                  onChange={setTranslation}
+                  placeholder="Type version (e.g. NIV, BNB)..."
+                  ariaLabel={t("selectVersion")}
+                />
               </div>
 
               {/* Book */}
@@ -259,31 +320,19 @@ export default function BiblePage() {
                 <label className="mb-1.5 block text-sm font-semibold text-slu-black">
                   {t("selectBook")}
                 </label>
-                <select
+                <TypableSelect
+                  options={bookOptions}
                   value={selectedBook}
-                  onChange={(e) => {
-                    setSelectedBook(e.target.value);
+                  onChange={(bookId) => {
+                    setSelectedBook(bookId);
                     setChapter(1);
                     setVerseStart(null);
                     setVerseEnd(null);
+                    setCustomRef("");
                   }}
-                  className="w-full rounded-xl border border-slu-gray-200 bg-[#F0F0F0] px-3 py-2.5 text-sm text-slu-black focus:border-slu-blue focus:outline-none focus:ring-2 focus:ring-slu-blue/20"
-                >
-                  <optgroup label="Old Testament">
-                    {BOOKS.filter((b) => b.testament === "old").map((b) => (
-                      <option key={b.id} value={b.id}>
-                        {b.name}
-                      </option>
-                    ))}
-                  </optgroup>
-                  <optgroup label="New Testament">
-                    {BOOKS.filter((b) => b.testament === "new").map((b) => (
-                      <option key={b.id} value={b.id}>
-                        {b.name}
-                      </option>
-                    ))}
-                  </optgroup>
-                </select>
+                  placeholder="Type book (e.g. Malachi, John)..."
+                  ariaLabel={t("selectBook")}
+                />
               </div>
 
               {/* Chapter */}
@@ -327,38 +376,37 @@ export default function BiblePage() {
                 >
                   Full Chapter
                 </button>
-                <select
-                  value={verseStart ?? ""}
-                  onChange={(e) => {
-                    const v = e.target.value ? Number(e.target.value) : null;
+                <TypableSelect
+                  options={fromVerseOptions}
+                  value={verseStart !== null ? String(verseStart) : ""}
+                  onChange={(val) => {
+                    const v = val ? Number(val) : null;
                     setVerseStart(v);
                     if (v !== null && (verseEnd === null || verseEnd < v)) {
                       setVerseEnd(v);
                     }
                   }}
-                  className="rounded-lg border border-slu-gray-200 bg-[#F0F0F0] px-2 py-1.5 text-xs text-slu-black focus:border-slu-blue focus:outline-none"
-                >
-                  <option value="">From</option>
-                  {Array.from({ length: maxVerse }, (_, i) => i + 1).map((v) => (
-                    <option key={v} value={v}>{v}</option>
-                  ))}
-                </select>
+                  placeholder="From"
+                  ariaLabel="From verse"
+                  className="w-24"
+                  inputClassName="rounded-lg py-1.5 pl-2.5 pr-7 text-xs"
+                />
                 <span className="text-xs text-slu-gray-400">to</span>
-                <select
-                  value={verseEnd ?? ""}
-                  onChange={(e) => {
-                    const v = e.target.value ? Number(e.target.value) : null;
+                <TypableSelect
+                  options={toVerseOptions}
+                  value={verseEnd !== null ? String(verseEnd) : ""}
+                  onChange={(val) => {
+                    const v = val ? Number(val) : null;
                     setVerseEnd(v);
                   }}
-                  className="rounded-lg border border-slu-gray-200 bg-[#F0F0F0] px-2 py-1.5 text-xs text-slu-black focus:border-slu-blue focus:outline-none"
-                >
-                  <option value="">To</option>
-                  {Array.from({ length: maxVerse }, (_, i) => i + 1)
-                    .filter((v) => verseStart === null || v >= verseStart)
-                    .map((v) => (
-                      <option key={v} value={v}>{v}</option>
-                    ))}
-                </select>
+                  placeholder="To"
+                  ariaLabel="To verse"
+                  className="w-24"
+                  inputClassName="rounded-lg py-1.5 pl-2.5 pr-7 text-xs"
+                />
+                <span className="text-xs text-slu-gray-400">
+                  ({maxVerse} {maxVerse === 1 ? "verse" : "verses"})
+                </span>
               </div>
             </div>
 
@@ -386,6 +434,50 @@ export default function BiblePage() {
                 {t("read") || "Read"}
               </button>
             </div>
+            {refError && (
+              <p className="mt-2 text-xs font-medium text-rose-600">{refError}</p>
+            )}
+
+            {/* Find by phrase */}
+            <div className="mt-4 border-t border-slu-gray-100 pt-4">
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={phrase}
+                  onChange={(e) => setPhrase(e.target.value)}
+                  onKeyDown={(e) => e.key === "Enter" && submitPhrase()}
+                  placeholder={'Find by phrase, e.g. "do not fear"'}
+                  className="flex-1 rounded-xl border border-slu-gray-200 bg-[#F0F0F0] px-4 py-2.5 text-sm text-slu-black placeholder:text-slu-gray-400 focus:border-slu-blue focus:outline-none focus:ring-2 focus:ring-slu-blue/20"
+                />
+                <button
+                  type="button"
+                  onClick={submitPhrase}
+                  disabled={phraseLoading || !phrase.trim()}
+                  className="inline-flex items-center gap-2 rounded-xl bg-slu-blue/10 px-5 py-2.5 text-sm font-semibold text-slu-blue transition-colors hover:bg-slu-blue/20 disabled:opacity-50"
+                >
+                  {phraseLoading ? (
+                    <SpinnerGap size={16} className="animate-spin" />
+                  ) : (
+                    <MagnifyingGlass size={16} />
+                  )}
+                  Find
+                </button>
+              </div>
+              {candidates.length > 0 && (
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {candidates.map((c) => (
+                    <button
+                      key={c.reference}
+                      type="button"
+                      onClick={() => applyCandidate(c)}
+                      className="rounded-full border border-slu-blue/30 bg-slu-blue/5 px-3 py-1.5 text-xs font-semibold text-slu-blue transition-colors hover:bg-slu-blue hover:text-white"
+                    >
+                      {c.reference}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
 
           {/* Passage display */}
@@ -411,7 +503,7 @@ export default function BiblePage() {
                       <sup className="mr-1 text-xs font-bold text-slu-blue">
                         {verse.verse}
                       </sup>
-                      {verse.text}
+                      {renderHighlighted(verse.text, highlightWords)}
                     </p>
                   ))}
                 </div>
