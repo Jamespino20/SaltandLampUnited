@@ -67,9 +67,9 @@
       "p3": "Whether you're exploring faith, returning to God, or looking for a place to grow, you're welcome here."
     },
     "mission": "Our Mission",
-    "missionText": "To raise a generation of young people who are rooted in God's Word, empowered by the Holy Spirit, and united in love to be salt and light in their schools, families, and communities.",
+    "missionText": "To honor and glorify God faithfully, by sharing His grace, the Gospel, unite fellow Christians, and make disciples who will share His Grace, Gospel and make disciples faithfully.",
     "vision": "Our Vision",
-    "visionText": "A thriving community of young believers who transform their generation for Christ — living with purpose, walking in faith, and shining God's light wherever they go.",
+    "visionText": "To see faithful lives and communities transformed through Christ, coming together as one, growing in faith, living according to God’s Word, and shine as salt and light to the world.",
     "story": {
       "title": "Our Story",
       "p1": "Salt and Lamp United began as a small gathering of young people in Baliwag who shared a common heart — to know God more deeply and to live out their faith together. What started as a handful of teens meeting after school grew into a vibrant youth fellowship.",
@@ -226,6 +226,7 @@
     "section1Personal": "Personal Information: Name, age, email address, phone number, and profile photo — only when you voluntarily submit them through forms (e.g., testimony submissions, event registrations, or contact forms).",
     "section1Content": "Content Submissions: Devotionals, testimonies, and other content you choose to share through our platform.",
     "section1Usage": "Usage Data: Anonymous analytics such as page views, browser type, and device information collected through Vercel Analytics.",
+    "section1Chat": "Chat Conversations: Messages you send to Lampy (our chat assistant) and your IP address, which we log to prevent abuse, keep the community safe, and improve the assistant.",
     "section2Title": "2. How We Use Your Information",
     "section2Intro": "We use the information we collect to:",
     "section2Operate": "Operate and maintain the {shortName} website and community platform.",
@@ -233,6 +234,7 @@
     "section2Respond": "Respond to your inquiries and contact requests.",
     "section2Improve": "Improve our website and user experience through anonymous analytics.",
     "section2Communicate": "Communicate about upcoming events and community activities.",
+    "section2Chat": "Provide and improve the Lampy chat assistant, including reviewing conversations for safety and quality.",
     "section3Title": "3. Content Sharing",
     "section3Text": "Testimonies and devotionals you submit may be published publicly on this website after review by our team. If you submitted content and wish to have it removed, please contact us using the information below.",
     "section4Title": "4. Data Protection",
@@ -252,7 +254,10 @@
     "section8Title": "8. Changes to This Policy",
     "section8Text": "We may update this Privacy Policy from time to time. Changes will be posted on this page with an updated effective date.",
     "section9Title": "9. Contact Us",
-    "section9Text": "If you have any questions about this Privacy Policy, please contact us:"
+    "section9Text": "If you have any questions about this Privacy Policy, please contact us:",
+    "contactPhone": "Phone",
+    "contactFacebook": "Facebook",
+    "contactLocation": "Location"
   },
   "terms": {
     "title": "Terms of Service",
@@ -288,7 +293,10 @@
     "section10Title": "10. Governing Law",
     "section10Text": "These Terms of Service are governed by and construed in accordance with the laws of the Republic of the Philippines.",
     "section11Title": "11. Contact Us",
-    "section11Text": "If you have any questions about these Terms of Service, please contact us:"
+    "section11Text": "If you have any questions about these Terms of Service, please contact us:",
+    "contactPhone": "Phone",
+    "contactFacebook": "Facebook",
+    "contactLocation": "Location"
   },
   "footerLegal": {
     "legal": "Legal",

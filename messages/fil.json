@@ -67,9 +67,9 @@
       "p3": "Ikaw man ay naghahanap ng pananampalataya, bumabalik sa Diyos, o naghahanap ng lugar upang lumaki, malugod kang tinatanggap dito."
     },
     "mission": "Aming Misyon",
-    "missionText": "Palakasin ang isang henerasyon ng mga kabataan na nakatanim sa Salita ng Diyos, pinapagana ng Ban Spirito, at nagkakaisa sa pag-igint upang maging asin at liwanag sa kanilang mga paaralan, pamilya, at komunidad.",
+    "missionText": "Tapat na parangalan at luwalhatiin ang Diyos sa pamamagitan ng pagbabahagi ng Kanyang biyaya at Ebanghelyo, pagkakaisa ng mga kapwa Kristiyano, at paggawa ng mga alagad na tapat ding magbabahagi ng Kanyang biyaya at Ebanghelyo at gagawa ng iba pang mga alagad.",
     "vision": "Aming Pangarap",
-    "visionText": "Isang namumuong komunidad ng mga batang nananampalataya na nagbabago ng kanilang henerasyon para kay Kristo — nabubuhay ng may layunin, lumalakad sa pananampalataya, at sinisingning ang liwanag ng Diyos saan man sila magpunta.",
+    "visionText": "Makita ang pagbabago ng mga buhay at komunidad sa pamamagitan ni Cristo, na nagkakaisa bilang iisa, lumalago sa pananampalataya, namumuhay ayon sa Salita ng Diyos, at nagiging asin at ilaw ng sanlibutan.",
     "story": {
       "title": "Aming Kwento",
       "p1": "Nagsimula ang Salt and Lamp United bilang isang maliit na pagtitipon ng mga kabataan sa Baliwag na may pare-parehong puso — na makilala nang mas malalim ang Diyos at mabuhay ng magkasama sa pananampalataya. Ang nagsimula bilang ilang mga kabataan na nagkikita pagkatapos ng klase ay naging isang masiglang youth fellowship.",
@@ -212,6 +212,7 @@
     "section1Personal": "Personal na Impormasyon: Pangalan, edad, email address, numero ng telepono, at larawan sa profile — kapag voluntary mong isinumite sa mga form.",
     "section1Content": "Mga Isinumit na Nilalaman: Mga debosyon, testimonies, at iba pang nilalaman na iyong piniling ibahagi sa aming platform.",
     "section1Usage": "Data ng Paggamit: Anonymus na analytics tulad ng mga pagtingin sa pahina, uri ng browser, at impormasyon ng device.",
+    "section1Chat": "Mga Usapan sa Chat: Ang mga mensaheng ipinapadala mo kay Lampy (ang aming chat assistant) at ang iyong IP address, na itinatala namin upang maiwasan ang pang-aabuso, panatilihing ligtas ang komunidad, at pagbutihin ang assistant.",
     "section2Title": "2. Paano Namin Ginagamit ang Iyong Impormasyon",
     "section2Intro": "Ginagamit namin ang impormasyong kinokolekta namin upang:",
     "section2Operate": "Patakbuhin at mapanatili ang website at platform ng komunidad ng {shortName}.",
@@ -219,6 +220,7 @@
     "section2Respond": "Tugunan ang iyong mga katanungan at kahilingan sa pakikipag-ugnayan.",
     "section2Improve": "Pabutihin ang aming website at karanasan ng user sa pamamagitan ng anonymus na analytics.",
     "section2Communicate": "Makipag-ugnayan tungkol sa mga paparating na kaganapan at mga aktibidad ng komunidad.",
+    "section2Chat": "Magbigay at pagbutihin ang Lampy chat assistant, kabilang ang pagsusuri ng mga usapan para sa kaligtasan at kalidad.",
     "section3Title": "3. Pagbabahagi ng Nilalaman",
     "section3Text": "Ang mga testimonies at debosyon na iyong isinusumite ay maaaring i-publish nang pampubliko sa website na ito pagkatapos ng pagsusuri ng aming team.",
     "section4Title": "4. Proteksyon ng Data",
@@ -238,7 +240,10 @@
     "section8Title": "8. mga Pagbabago sa Patakarang Ito",
     "section8Text": "Maaari naming i-update ang Patakaran sa Pagkapribadong ito paminsan-minsan. Ang mga pagbabago ay ilalathala sa pahinang ito na may na-update na petsa ng epektibo.",
     "section9Title": "9. Makipag-ugnayan sa Amin",
-    "section9Text": "Kung mayroon kang mga katanungan tungkol sa Patakaran sa Pagkapribadong ito, mangyaring makipag-ugnayan sa amin:"
+    "section9Text": "Kung mayroon kang mga katanungan tungkol sa Patakaran sa Pagkapribadong ito, mangyaring makipag-ugnayan sa amin:",
+    "contactPhone": "Telepono",
+    "contactFacebook": "Facebook",
+    "contactLocation": "Lokasyon"
   },
   "terms": {
     "title": "Mga Tuntunin ng Serbisyo",
@@ -274,7 +279,10 @@
     "section10Title": "10. Nauunang Batas",
     "section10Text": "Ang mga Tuntunin ng Serbisyong ito ay pinamamahalaan at binibigyang-kahulugan alinsunod sa mga batas ng Republika ng Pilipinas.",
     "section11Title": "11. Makipag-ugnayan sa Amin",
-    "section11Text": "Kung mayroon kang mga katanungan tungkol sa mga Tuntunin ng Serbisyong ito, mangyaring makipag-ugnayan sa amin:"
+    "section11Text": "Kung mayroon kang mga katanungan tungkol sa mga Tuntunin ng Serbisyong ito, mangyaring makipag-ugnayan sa amin:",
+    "contactPhone": "Telepono",
+    "contactFacebook": "Facebook",
+    "contactLocation": "Lokasyon"
   },
   "footerLegal": {
     "legal": "Legal",
